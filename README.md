@@ -53,6 +53,8 @@
 | 45 | Working Nomads | [Working Nomads Jobs](https://www.workingnomads.co/jobs) |
 | 46 | Remote100K | [Remote100K](https://remote100k.com/) |
 | 47 | Levels.fyi Jobs | [Levels.fyi Jobs](https://www.levels.fyi/jobs) |
+| 48 | Remote1st | [Remote Customer Support Jobs in the UK](https://www.remote1stjobs.com/remote-jobs/customer-support/uk) |
+| 49 | Remote1st | [Remote Customer Support Jobs in Ireland](https://www.remote1stjobs.com/remote-jobs/customer-support/ireland) |
 
 ### Key Takeaways:
 

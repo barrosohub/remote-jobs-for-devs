@@ -21,38 +21,39 @@
 | 13 | Idealist | [Idealist Remote Jobs](https://www.idealist.org/en/jobs?locationType=REMOTE&q=) |
 | 14 | Impulso | [Impulso Opportunities](https://impulso.team/pt/profissionais/oportunidades) |
 | 15 | Insquad | [Insquad](https://dev.insquad.com/) |
-| 16 | Jobspresso | [Jobspresso Remote Work](https://jobspresso.co/remote-work/) |
-| 17 | JS Remotely | [JS Remotely](https://jsremotely.com) |
-| 18 | JustRemote | [JustRemote Developer Jobs](https://justremote.co/remote-developer-jobs) |
-| 19 | Kula | [Kula Jobs](https://portal.kula.jobs/) |
-| 20 | Landing.jobs | [Landing.jobs Remote Jobs](https://landing.jobs/jobs?gr=true&fr=true&hd=false&t_co=false&t_st=false) |
-| 21 | Loka | [Loka Careers](https://loka.com/careers#openings) |
-| 22 | Nodesk | [Nodesk Remote Jobs](https://nodesk.co/remote-jobs/) |
-| 23 | Nixa | [Nixa Developer Jobs](https://www.nixa.io/developer) |
-| 24 | OkJob | [4 Day Week Remote Jobs](https://okjob.io/remote-4-day-work-week/) |
-| 25 | Pangian | [Pangian Job Travel Remote](https://pangian.com/job-travel-remote/) |
-| 26 | PowerToFly | [PowerToFly](https://powertofly.com/jobs/?location=Remote) |
-| 27 | Programathor | [Programathor](https://programathor.com.br/) |
-| 28 | Remote.com | [Remote.com](https://remote.com/jobs/all) |
-| 29 | RemoteOK | [RemoteOK](https://remoteok.com/) |
-| 30 | RemoteYeah | [RemoteYeah](https://remoteyeah.com/) |
-| 31 | Remotive | [Remotive Jobs](https://remotive.io/) |
-| 32 | Revelo | [Revelo Jobs](https://www.revelo.com.br/) |
-| 33 | SeuJob.tech | [SeuJob.tech Remote Categories](https://seujob.tech/categorias/remotas/) |
-| 34 | SkipTheDrive | [SkipTheDrive](https://www.skipthedrive.com/) |
-| 35 | SnapHunt | [SnapHunt Job Listings](https://snaphunt.com/job-listing) |
-| 36 | Soshace | [Soshace Jobs](https://soshace.com/jobs) |
-| 37 | Strider | [Strider](https://www.onstrider.com/jobs) |
-| 38 | Tecla | [Tecla Join](https://www.tecla.io/join) |
-| 39 | TotalJobs | [TotalJobs Remote Developer Jobs](https://www.totaljobs.com/jobs/remote-developer) |
-| 40 | Turing | [Turing Remote Developer Jobs](https://www.turing.com/remote-developer-jobs) |
-| 41 | VanHack | [VanHack Jobs](https://vanhack.com/jobs) |
-| 42 | We Work Remotely | [We Work Remotely](https://weworkremotely.com/) |
-| 43 | WellFound | [WellFound Software Engineer Role](https://wellfound.com/role/r/software-engineer/) |
-| 44 | Workatastartup | [Workatastartup](https://www.workatastartup.com/) |
-| 45 | Working Nomads | [Working Nomads Jobs](https://www.workingnomads.co/jobs) |
-| 46 | Remote100K | [Remote100K](https://remote100k.com/) |
-| 47 | Levels.fyi Jobs | [Levels.fyi Jobs](https://www.levels.fyi/jobs) |
+| 16 | Jobicy | [Jobicy Remote Jobs](https://jobicy.com/) |
+| 17 | Jobspresso | [Jobspresso Remote Work](https://jobspresso.co/remote-work/) |
+| 18 | JS Remotely | [JS Remotely](https://jsremotely.com) |
+| 19 | JustRemote | [JustRemote Developer Jobs](https://justremote.co/remote-developer-jobs) |
+| 20 | Kula | [Kula Jobs](https://portal.kula.jobs/) |
+| 21 | Landing.jobs | [Landing.jobs Remote Jobs](https://landing.jobs/jobs?gr=true&fr=true&hd=false&t_co=false&t_st=false) |
+| 22 | Loka | [Loka Careers](https://loka.com/careers#openings) |
+| 23 | Nodesk | [Nodesk Remote Jobs](https://nodesk.co/remote-jobs/) |
+| 24 | Nixa | [Nixa Developer Jobs](https://www.nixa.io/developer) |
+| 25 | OkJob | [4 Day Week Remote Jobs](https://okjob.io/remote-4-day-work-week/) |
+| 26 | Pangian | [Pangian Job Travel Remote](https://pangian.com/job-travel-remote/) |
+| 27 | PowerToFly | [PowerToFly](https://powertofly.com/jobs/?location=Remote) |
+| 28 | Programathor | [Programathor](https://programathor.com.br/) |
+| 29 | Remote.com | [Remote.com](https://remote.com/jobs/all) |
+| 30 | RemoteOK | [RemoteOK](https://remoteok.com/) |
+| 31 | RemoteYeah | [RemoteYeah](https://remoteyeah.com/) |
+| 32 | Remotive | [Remotive Jobs](https://remotive.io/) |
+| 33 | Revelo | [Revelo Jobs](https://www.revelo.com.br/) |
+| 34 | SeuJob.tech | [SeuJob.tech Remote Categories](https://seujob.tech/categorias/remotas/) |
+| 35 | SkipTheDrive | [SkipTheDrive](https://www.skipthedrive.com/) |
+| 36 | SnapHunt | [SnapHunt Job Listings](https://snaphunt.com/job-listing) |
+| 37 | Soshace | [Soshace Jobs](https://soshace.com/jobs) |
+| 38 | Strider | [Strider](https://www.onstrider.com/jobs) |
+| 39 | Tecla | [Tecla Join](https://www.tecla.io/join) |
+| 40 | TotalJobs | [TotalJobs Remote Developer Jobs](https://www.totaljobs.com/jobs/remote-developer) |
+| 41 | Turing | [Turing Remote Developer Jobs](https://www.turing.com/remote-developer-jobs) |
+| 42 | VanHack | [VanHack Jobs](https://vanhack.com/jobs) |
+| 43 | We Work Remotely | [We Work Remotely](https://weworkremotely.com/) |
+| 44 | WellFound | [WellFound Software Engineer Role](https://wellfound.com/role/r/software-engineer/) |
+| 45 | Workatastartup | [Workatastartup](https://www.workatastartup.com/) |
+| 46 | Working Nomads | [Working Nomads Jobs](https://www.workingnomads.co/jobs) |
+| 47 | Remote100K | [Remote100K](https://remote100k.com/) |
+| 48 | Levels.fyi Jobs | [Levels.fyi Jobs](https://www.levels.fyi/jobs) |
 
 ### Key Takeaways:
 

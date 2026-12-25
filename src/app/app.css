@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-adjusted fallback keeps the layout still while Inter loads. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+/* The three-column workspace needs both dimensions; otherwise rows stack. */
+@custom-variant desk (@media (min-width: 64rem) and (min-height: 36rem));
+
+/* Sticky controls would cover too much of a short screen. */
+@custom-variant tall (@media (min-height: 40rem));
+
+/* Follows the system until the reader picks a theme. */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Roles that switch with the theme. Values come from DESIGN.md. */
+@theme inline {
+  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-surface: light-dark(var(--color-canvas), var(--color-canvas-dark));
+  --color-surface-panel: light-dark(
+    var(--color-panel),
+    var(--color-panel-dark)
+  );
+  --color-surface-field: light-dark(
+    var(--color-field),
+    var(--color-field-dark)
+  );
+  --color-surface-raised: light-dark(
+    var(--color-raised),
+    var(--color-raised-dark)
+  );
+  --color-surface-selected: light-dark(
+    var(--color-selected),
+    var(--color-selected-dark)
+  );
+  --color-content: light-dark(var(--color-ink), var(--color-ink-dark));
+  --color-content-muted: light-dark(
+    var(--color-ink-muted),
+    var(--color-ink-muted-dark)
+  );
+  --color-content-faint: light-dark(
+    var(--color-ink-faint),
+    var(--color-ink-faint-dark)
+  );
+  --color-divider: light-dark(var(--color-line), var(--color-line-dark));
+  --color-edge: light-dark(var(--color-control), var(--color-control-dark));
+  --color-highlight: light-dark(var(--color-accent), var(--color-accent-dark));
+  --color-highlight-tint: light-dark(var(--color-tint), var(--color-tint-dark));
+  --color-highlight-edge: light-dark(
+    var(--color-tint-edge),
+    var(--color-tint-edge-dark)
+  );
+}
+
+@layer base {
+  html {
+    background: var(--color-surface);
+    color: var(--color-content);
+  }
+
+  body {
+    font-size: var(--text-body-md);
+    line-height: var(--leading-body-md);
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}

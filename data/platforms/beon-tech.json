@@ -1,0 +1,22 @@
+{
+  "name": "BEON.tech",
+  "url": "https://beon.tech/remote-jobs/",
+  "type": "recruiting",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["latin-america"],
+    "sourceUrl": "https://beon.tech/remote-jobs/",
+    "evidence": {
+      "quote": "At BEON, you will find custom-selected positions in top U.S. companies that need experienced, proactive, insightful, and efficient LATAM engineers with excellent English conversational skills.",
+      "lang": "en"
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "unconfirmed",
+  "languages": ["en"],
+  "description": {
+    "en": "Hires developers for long-term remote roles at US companies.",
+    "pt": "Contrata devs para vagas remotas de longo prazo em empresas dos EUA."
+  },
+  "verifiedAt": "2026-12-24"
+}

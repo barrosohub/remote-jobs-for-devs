@@ -1,0 +1,23 @@
+{
+  "name": "Remote100K",
+  "url": "https://remote100k.com/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://remote100k.com/remote-jobs/engineering",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Remote: USA', 'Remote: Canada', 'Remote: Ireland', 'Remote: UK' and 'Remote: Anywhere'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Remote: USA', 'Remote: Canada', 'Remote: Ireland', 'Remote: UK' e 'Remote: Anywhere'."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs that pay at least US$100,000 a year.",
+    "pt": "Vagas remotas com salário a partir de US$ 100 mil por ano."
+  },
+  "verifiedAt": "2026-12-24"
+}

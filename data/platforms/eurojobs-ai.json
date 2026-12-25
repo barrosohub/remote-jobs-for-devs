@@ -1,0 +1,23 @@
+{
+  "name": "EuroJobs.ai",
+  "url": "https://eurojobs.ai/jobs/locations/remote",
+  "type": "job-board",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["europe"],
+    "sourceUrl": "https://eurojobs.ai/jobs/locations/remote",
+    "evidence": {
+      "quote": "Remote roles open to people living in Europe.",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Tech jobs across Europe, with a page for remote roles.",
+    "pt": "Vagas de tecnologia na Europa, com página para as remotas."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

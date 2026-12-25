@@ -1,0 +1,21 @@
+{
+  "name": "Jobspresso",
+  "url": "https://jobspresso.co/remote-work/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://jobspresso.co/faq/",
+    "evidence": {
+      "quote": "Some are open worldwide; others require you to live in a specific country or region, which is shown on each listing.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Fully remote jobs in several fields, with filters by region.",
+    "pt": "Vagas 100% remotas em várias áreas, com filtro por região."
+  },
+  "verifiedAt": "2026-12-24"
+}

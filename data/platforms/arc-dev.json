@@ -1,0 +1,23 @@
+{
+  "name": "Arc.dev",
+  "url": "https://arc.dev/remote-jobs",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://arc.dev/remote-jobs",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Remote anywhere', 'Remote - Latin America (LATAM)', 'Remote - Canada' and 'Remote - United States'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Remote anywhere', 'Remote - Latin America (LATAM)', 'Remote - Canada' e 'Remote - United States'."
+      }
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote engineering, design and marketing jobs, with profile vetting.",
+    "pt": "Vagas remotas em engenharia, design e marketing, com triagem de perfis."
+  },
+  "verifiedAt": "2026-12-24"
+}

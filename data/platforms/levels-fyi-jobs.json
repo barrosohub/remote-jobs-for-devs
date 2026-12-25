@@ -1,0 +1,24 @@
+{
+  "name": "Levels.fyi Jobs",
+  "url": "https://www.levels.fyi/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.levels.fyi/jobs/title/software-engineer",
+    "evidence": {
+      "note": {
+        "en": "Search excerpts of this page show openings in Berlin, London and São Paulo, some of them marked 'Fully Remote'.",
+        "pt": "Trechos desta página em buscadores mostram vagas em Berlim, Londres e São Paulo, algumas marcadas como 'Fully Remote'."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Jobs with pay estimates by level next to each listing.",
+    "pt": "Vagas com estimativa de remuneração por nível ao lado de cada anúncio."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

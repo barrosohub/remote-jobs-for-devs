@@ -1,0 +1,23 @@
+{
+  "name": "JavaScript Jobs",
+  "url": "https://javascript.jobs/remote",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://javascript.jobs/remote",
+    "evidence": {
+      "note": {
+        "en": "Remote listings here include 'Mobile Engineer - React Native (Paris or Remote France)', 'LATAM Software Engineer(s) (React/Node)' and one located in India.",
+        "pt": "As vagas remotas aqui incluem 'Mobile Engineer - React Native (Paris or Remote France)', 'LATAM Software Engineer(s) (React/Node)' e uma na Índia."
+      }
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "unconfirmed",
+  "languages": ["en"],
+  "description": {
+    "en": "Only JavaScript roles, such as React, Node, Vue and Angular.",
+    "pt": "Só vagas de JavaScript, como React, Node, Vue e Angular."
+  },
+  "verifiedAt": "2026-12-24"
+}

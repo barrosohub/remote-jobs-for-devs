@@ -1,0 +1,21 @@
+{
+  "name": "We Work Remotely",
+  "url": "https://weworkremotely.com/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://weworkremotely.com/frequently-asked-questions",
+    "evidence": {
+      "quote": "If you see \"Anywhere in the World\" or the region you're able to work from, you can apply!",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs with a region tag on each listing.",
+    "pt": "Vagas remotas com etiqueta de região em cada anúncio."
+  },
+  "verifiedAt": "2026-12-24"
+}

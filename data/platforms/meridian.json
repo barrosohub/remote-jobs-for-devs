@@ -1,0 +1,21 @@
+{
+  "name": "Meridian",
+  "url": "https://meridianremote.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://meridianremote.com/remote-guide",
+    "evidence": {
+      "quote": "Many listings restrict to a country or continent for tax and legal reasons. On Meridian you can browse by region and country",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote tech jobs with the time zone of each role.",
+    "pt": "Vagas remotas de tecnologia com o fuso horário de cada uma."
+  },
+  "verifiedAt": "2026-12-24"
+}

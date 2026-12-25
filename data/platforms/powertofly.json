@@ -1,0 +1,23 @@
+{
+  "name": "PowerToFly",
+  "url": "https://powertofly.com/jobs/?location=Remote",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://powertofly.com/jobs/?location=Remote",
+    "evidence": {
+      "note": {
+        "en": "One listing is marked 'Remote · United States', and the page links to 'Jobs in London, England, United Kingdom' and 'Jobs in Bengaluru, Karnataka, India'.",
+        "pt": "Um anúncio tem a etiqueta 'Remote · United States', e a página leva a vagas em Londres, no Reino Unido, e em Bengaluru, na Índia."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Jobs with a focus on diversity and inclusion.",
+    "pt": "Vagas com foco em diversidade e inclusão."
+  },
+  "verifiedAt": "2026-12-24"
+}

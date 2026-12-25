@@ -1,0 +1,22 @@
+{
+  "name": "Himalayas",
+  "url": "https://himalayas.app/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://himalayas.app/docs/how-to-get-a-remote-job",
+    "evidence": {
+      "quote": "Across the listings on Himalayas, the majority of remote jobs have some form of location restriction or timezone overlap requirement",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs that show country restrictions on each listing.",
+    "pt": "Vagas remotas que mostram as restrições de país em cada anúncio."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Authentic Jobs",
+  "url": "https://authenticjobs.com/remote-developer-jobs/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://authenticjobs.com/remote-jobs/",
+    "evidence": {
+      "quote": "Remote doesn’t always mean anywhere. Many of these roles are open to one country or a few time zones, and each listing says which.",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Design, development and creative jobs, each reviewed by a person.",
+    "pt": "Vagas de design, desenvolvimento e áreas criativas, revisadas por uma pessoa."
+  },
+  "verifiedAt": "2026-12-24"
+}

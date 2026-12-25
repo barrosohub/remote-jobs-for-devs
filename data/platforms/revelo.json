@@ -1,0 +1,22 @@
+{
+  "name": "Revelo",
+  "url": "https://www.revelo.com/work",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["latin-america"],
+    "sourceUrl": "https://www.revelo.com/work",
+    "evidence": {
+      "quote": "Work from Latin America, in time zones close to your U.S. team",
+      "lang": "en"
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Matches engineers with US companies and AI training projects.",
+    "pt": "Conecta engenheiros a empresas dos EUA e a projetos de treinamento de IA."
+  },
+  "verifiedAt": "2026-12-24"
+}

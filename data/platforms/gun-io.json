@@ -1,0 +1,21 @@
+{
+  "name": "Gun.io",
+  "url": "https://gun.io/find-work/",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "worldwide",
+    "sourceUrl": "https://gun.io/blog/resources/how-to-become-a-freelance-software-developer/",
+    "evidence": {
+      "quote": "Gun.io works with engineers in more than 200 countries and territories",
+      "lang": "en"
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Freelance software work, with contracts and payments handled.",
+    "pt": "Freelance de software, com contratos e pagamentos resolvidos."
+  },
+  "verifiedAt": "2026-12-24"
+}

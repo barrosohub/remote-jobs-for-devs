@@ -1,0 +1,21 @@
+{
+  "name": "Landing.Jobs",
+  "url": "https://landing.jobs/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://landing.jobs/faq",
+    "evidence": {
+      "quote": "You only have to pay attention to the job offer description where it says if they offer support with relocation and visa support (if you don't have a work permit).",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Tech jobs mainly in Portugal, with remote options and relocation help.",
+    "pt": "Vagas de tecnologia, sobretudo em Portugal, com opções remotas e apoio à mudança."
+  },
+  "verifiedAt": "2026-12-24"
+}

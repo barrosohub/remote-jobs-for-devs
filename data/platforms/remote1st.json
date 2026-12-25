@@ -1,0 +1,21 @@
+{
+  "name": "Remote1st",
+  "url": "https://www.remote1stjobs.com/remote-jobs/software",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.remote1stjobs.com/how-we-check-jobs",
+    "evidence": {
+      "quote": "Every job shows where the employer can hire from: the USA, the UK, Canada, Europe, Australia, or worldwide.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs, mainly for the US, the UK, Canada, Europe and Australia.",
+    "pt": "Vagas remotas, sobretudo para EUA, Reino Unido, Canadá, Europa e Austrália."
+  },
+  "verifiedAt": "2026-12-24"
+}

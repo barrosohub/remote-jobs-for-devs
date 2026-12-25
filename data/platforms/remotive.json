@@ -1,0 +1,23 @@
+{
+  "name": "Remotive",
+  "url": "https://remotive.com/remote-jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://remotive.com/remote-jobs",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Worldwide', 'USA', 'USA, Canada, USA timezones' and 'Latin America (LATAM), Europe, USA +5 more'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Worldwide', 'USA', 'USA, Canada, USA timezones' e 'Latin America (LATAM), Europe, USA +5 more'."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en", "pt", "es"],
+  "description": {
+    "en": "Remote jobs in many fields. Some are open to all, the rest to members.",
+    "pt": "Vagas remotas de várias áreas. Parte é aberta, o resto é para assinantes."
+  },
+  "verifiedAt": "2026-12-24"
+}

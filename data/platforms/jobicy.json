@@ -1,0 +1,21 @@
+{
+  "name": "Jobicy",
+  "url": "https://jobicy.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://jobicy.com/jobs",
+    "evidence": {
+      "quote": "Some employers hire globally. Others need people in a particular country, legal region, or time-zone overlap.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs in many fields, with pages by country and career tools.",
+    "pt": "Vagas remotas de várias áreas, com páginas por país e ferramentas de carreira."
+  },
+  "verifiedAt": "2026-12-24"
+}

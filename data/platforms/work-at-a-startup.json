@@ -1,0 +1,24 @@
+{
+  "name": "Work at a Startup",
+  "url": "https://www.workatastartup.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.ycombinator.com/jobs/location/remote",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Remote (US)', 'CO / MX / BR / Remote (CO; MX; BR)' and 'PH / Remote (PH)'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Remote (US)', 'CO / MX / BR / Remote (CO; MX; BR)' e 'PH / Remote (PH)'."
+      }
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "One profile to apply to startups funded by Y Combinator.",
+    "pt": "Um perfil para se candidatar às startups investidas pela Y Combinator."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

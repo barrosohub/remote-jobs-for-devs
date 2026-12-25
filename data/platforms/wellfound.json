@@ -1,0 +1,21 @@
+{
+  "name": "Wellfound",
+  "url": "https://wellfound.com/role/r/software-engineer/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://wellfound.com/candidates/remote",
+    "evidence": {
+      "quote": "Remote job listings on Wellfound state their remote policy explicitly, including timezone expectations and whether the company hires globally or in specific countries.",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Jobs at startups and tech companies, some with pay and equity shown.",
+    "pt": "Vagas em startups e empresas de tecnologia, algumas com salário e participação."
+  },
+  "verifiedAt": "2026-12-24"
+}

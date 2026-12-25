@@ -1,0 +1,21 @@
+{
+  "name": "Working Nomads",
+  "url": "https://www.workingnomads.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.workingnomads.com/faq",
+    "evidence": {
+      "quote": "It depends on the job. Every job page lists the countries or regions the employer hires in, so check it before you apply.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs in many fields, with the full list for subscribers.",
+    "pt": "Vagas remotas de várias áreas, com a lista completa para assinantes."
+  },
+  "verifiedAt": "2026-12-24"
+}

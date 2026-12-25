@@ -1,0 +1,22 @@
+{
+  "name": "Tecla",
+  "url": "https://www.tecla.io/join",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["latin-america"],
+    "sourceUrl": "https://www.tecla.io/join",
+    "evidence": {
+      "quote": "Tecla is a platform that connects professionals in Latin America with top U.S. and Canadian companies, offering incredible remote job opportunities.",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en", "pt", "es"],
+  "description": {
+    "en": "Talent network for remote roles at US and Canadian companies.",
+    "pt": "Rede de talentos para vagas remotas em empresas dos EUA e do Canadá."
+  },
+  "verifiedAt": "2026-12-24"
+}

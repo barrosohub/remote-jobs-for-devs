@@ -1,0 +1,21 @@
+{
+  "name": "Remote OK",
+  "url": "https://remoteok.com/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://remoteok.com/hire-remotely",
+    "evidence": {
+      "quote": "If you'd only like to hire people from a specific location or timezone this remote job is restricted to (e.g. Europe, United States or Japan). If not restricted, please leave it as \"Worldwide\".",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs with filters by country and region.",
+    "pt": "Vagas remotas com filtros por país e região."
+  },
+  "verifiedAt": "2026-12-24"
+}

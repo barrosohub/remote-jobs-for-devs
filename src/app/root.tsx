@@ -61,15 +61,6 @@ export function Layout({
         </IntlProvider>
         <ScrollRestoration />
         <Scripts />
-        {env.VITE_CF_ANALYTICS_TOKEN && (
-          <script
-            defer
-            src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({
-              token: env.VITE_CF_ANALYTICS_TOKEN,
-            })}
-          />
-        )}
       </body>
     </html>
   );

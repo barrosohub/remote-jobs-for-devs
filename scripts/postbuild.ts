@@ -21,15 +21,16 @@ function contentSecurityPolicy(html: string): string {
   ]
     .map(([, code = ""]) => createHash("sha256").update(code).digest("base64"))
     .map((hash) => `'sha256-${hash}'`);
-  const analytics = env.VITE_CF_ANALYTICS_TOKEN !== undefined;
   return [
     "default-src 'self'",
     [
       "script-src 'self'",
       ...new Set(hashes),
-      ...(analytics ? ["https://static.cloudflareinsights.com"] : []),
+      // Cloudflare adds its Web Analytics script to every page of the domain. It
+      // reports to /cdn-cgi/rum, on the same origin.
+      "https://static.cloudflareinsights.com",
     ].join(" "),
-    `connect-src 'self'${analytics ? " https://cloudflareinsights.com" : ""}`,
+    "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

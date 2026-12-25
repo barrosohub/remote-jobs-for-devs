@@ -17,7 +17,7 @@ describe("track", () => {
 
   it("sends nothing without a token", () => {
     env.VITE_POSTHOG_TOKEN = "";
-    track("donate_clicked", {});
+    track("platform_opened", { platform: "gun-io" });
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -42,7 +42,7 @@ describe("track", () => {
     env.VITE_POSTHOG_TOKEN = "phc_test";
     send.mockImplementationOnce(() => Promise.reject(new Error("blocked")));
     expect(() => {
-      track("donate_clicked", {});
+      track("platform_opened", { platform: "gun-io" });
     }).not.toThrow();
   });
 });

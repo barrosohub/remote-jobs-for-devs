@@ -3,7 +3,6 @@ const repositoryUrl = "https://github.com/barrosohub/remote-jobs-for-devs";
 export const site = {
   name: "Remote Jobs for Devs",
   repositoryUrl,
-  donateUrl: "https://github.com/sponsors/barrosohub",
   suggestUrl: `${repositoryUrl}/issues/new?template=suggest-platform.yml`,
 } as const;
 

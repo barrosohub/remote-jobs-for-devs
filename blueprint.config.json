@@ -16,7 +16,7 @@
     },
     {
       "id": "cf.vite-plugin",
-      "reason": "The site is prerendered files with no Worker code, so there is no Worker runtime to emulate in Vite. Wrangler serves the build for previews and browser tests.",
+      "reason": "The site is prerendered files. The Worker only answers requests for files that do not exist, so Vite has no Worker runtime to emulate. Wrangler serves the build for previews and browser tests.",
       "owner": "barrosohub",
       "decided": "2026-12-25"
     }

@@ -142,3 +142,22 @@ test("gives programs the same list as the page", async ({ page, request }) => {
   const guide = await (await request.get("/llms.txt")).text();
   expect(guide).toContain("## Platforms");
 });
+
+test("keeps files for a year and never keeps a missing one", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const script = await page
+    .locator('link[rel="modulepreload"]')
+    .first()
+    .getAttribute("href");
+  const found = await request.get(script ?? "");
+  expect(found.status()).toBe(200);
+  expect(found.headers()["cache-control"]).toContain("immutable");
+
+  const missing = await request.get("/assets/no-such-file.js");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["cache-control"]).toBe("no-store");
+  expect(missing.headers()["x-content-type-options"]).toBe("nosniff");
+});

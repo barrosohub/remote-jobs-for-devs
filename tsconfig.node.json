@@ -21,6 +21,7 @@
     "react-router.config.ts",
     "playwright.config.ts",
     "scripts",
+    "worker",
     "e2e"
   ]
 }

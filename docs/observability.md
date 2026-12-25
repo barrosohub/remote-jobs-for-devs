@@ -1,6 +1,6 @@
 # Observability
 
-The site has no server code, so there are few signals to watch.
+The site is a set of finished files. The only server code, [`worker/index.ts`](../worker/index.ts), answers requests for files that do not exist, so there are few signals to watch.
 
 | Signal                                     | Where                     | Who looks        |
 | ------------------------------------------ | ------------------------- | ---------------- |

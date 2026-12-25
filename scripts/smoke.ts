@@ -43,6 +43,14 @@ async function findProblems(): Promise<string[]> {
     }
   }
 
+  const missing = await fetch(new URL("/assets/no-such-file.js", origin));
+  if (
+    missing.status !== 404 ||
+    missing.headers.get("cache-control") !== "no-store"
+  ) {
+    problems.push("A missing file can stay in the browser");
+  }
+
   // The categories page is gone. Its address was public, so it leads home.
   const moved = await fetch(new URL("/pt/categorias/", origin), {
     redirect: "manual",

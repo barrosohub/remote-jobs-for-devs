@@ -42,6 +42,14 @@ for (const { path, status, includes } of pages) {
   }
 }
 
+// The categories page is gone. Its address was public, so it leads home.
+const moved = await fetch(new URL("/pt/categorias/", origin), {
+  redirect: "manual",
+});
+if (moved.status !== 301 || moved.headers.get("location") !== "/pt/") {
+  problems.push("/pt/categorias/ does not redirect to /pt/");
+}
+
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exitCode = 1;

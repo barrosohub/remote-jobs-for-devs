@@ -1,7 +1,7 @@
 import { Code, Menu } from "lucide-react";
 import { FormattedMessage } from "react-intl";
 import { Link, useLocation } from "react-router";
-import { categoriesPaths, homePaths } from "@/config/paths";
+import { homePaths } from "@/config/paths";
 import { site } from "@/config/site";
 import {
   languageTag,
@@ -60,7 +60,7 @@ export function PageShell({
             aria-label={t("nav.main")}
             className="hidden items-center gap-1 text-body-sm font-medium desk:flex"
           >
-            <NavLinks locale={locale} />
+            <SuggestLink />
             <span
               aria-hidden="true"
               className="mx-1.5 h-4 border-l border-divider"
@@ -80,7 +80,7 @@ export function PageShell({
               aria-label={t("nav.main")}
               className="absolute inset-x-0 top-12 grid border-b border-divider bg-surface-panel p-2 text-base shadow-lg"
             >
-              <NavLinks locale={locale} />
+              <SuggestLink />
               <span
                 aria-hidden="true"
                 className="mx-3 my-2 border-t border-divider"
@@ -126,21 +126,12 @@ export function PageShell({
 const linkStyle =
   "flex min-h-11 items-center rounded-md px-3 text-content-muted hover:bg-surface-raised hover:text-content aria-[current=page]:text-content desk:min-h-8 desk:px-2.5";
 
-function NavLinks({ locale }: { locale: Locale }): React.JSX.Element {
+function SuggestLink(): React.JSX.Element {
   const t = useMessage();
   return (
-    <>
-      <Link
-        prefetch="intent"
-        to={categoriesPaths[locale]}
-        className={linkStyle}
-      >
-        {t("nav.categories")}
-      </Link>
-      <a href={site.suggestUrl} className={linkStyle}>
-        {t("nav.suggest")}
-      </a>
-    </>
+    <a href={site.suggestUrl} className={linkStyle}>
+      {t("nav.suggest")}
+    </a>
   );
 }
 

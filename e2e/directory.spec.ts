@@ -109,7 +109,6 @@ test("saves the theme picked by hand", async ({ page }) => {
 test("opens a category and comes back to the full list", async ({ page }) => {
   await page.goto("/");
   const total = await page.locator("main summary").count();
-  await page.getByRole("link", { name: "Categories" }).click();
   await page.getByRole("link", { name: /only for developers/ }).click();
   await expect(page).toHaveURL(/\/categories\/developers-only\/$/);
   await expect(page.locator("main summary")).not.toHaveCount(total);

@@ -2,7 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "remote-jobs-for-devs",
   "compatibility_date": "2026-12-06",
+  "main": "worker/index.ts",
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist/client",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",

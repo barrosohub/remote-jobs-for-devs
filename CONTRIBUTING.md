@@ -11,13 +11,18 @@ A platform qualifies when it:
 - gathers openings or projects from more than one company;
 - has openings for developers;
 - is online and in use;
-- publishes its terms, a privacy policy, and a way to contact it.
+- publishes a privacy policy and a way to contact it;
+- shows its terms, if it asks for an account or a payment.
 
 Platforms that only serve one country or region are welcome. If you work for the platform, say so in the issue.
 
 Being on the list is not a guarantee. Never pay an employer to apply for a job, and check a platform yourself before you give it your resume or your money.
 
 ## For maintainers
+
+### Exceptions to the rules
+
+- **VanHack** stays on the list although its [terms](https://vanhack.com/terms-of-use) cover only the Academy subscription, not the rest of the platform. Checked on 2026-12-25.
 
 ### Add or change a platform
 

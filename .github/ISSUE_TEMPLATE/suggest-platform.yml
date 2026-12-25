@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A platform qualifies when it gathers openings from more than one company, has openings for developers, is in use, and publishes its terms, a privacy policy, and a way to contact it. Platforms that only serve one country or region are welcome.
+        A platform qualifies when it gathers openings from more than one company, has openings for developers, is in use, and publishes a privacy policy and a way to contact it. If it asks for an account or a payment, it must also show its terms. Platforms that only serve one country or region are welcome.
   - type: input
     id: platform
     attributes:

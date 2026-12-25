@@ -1,8 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { memo, Suspense } from "react";
 import { useMessage } from "@/i18n/useMessage";
+import { capture } from "@/shared/posthog";
 import type { PlatformEntry } from "../entry";
 import { costLabel, typeLabel } from "../labels";
+import { platformProperties } from "../tracking";
 import { OpenToBadge } from "./OpenToBadge";
 import { PlatformDetails } from "./PlatformDetails";
 import { PlatformIcon } from "./PlatformIcon";
@@ -50,6 +52,9 @@ function Row({
           id={platform.slug}
           onClick={(event) => {
             event.preventDefault();
+            if (!open) {
+              capture("platform_details_opened", platformProperties(platform));
+            }
             onSelect(open ? null : platform.slug);
           }}
           className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-2 border-transparent py-3 pr-4 pl-3.5 -outline-offset-2 group-open:border-l-highlight group-open:bg-surface-selected hover:not-group-open:bg-surface-raised desk:grid-cols-[auto_minmax(0,1fr)_auto] desk:gap-y-0.5 desk:py-2.5"

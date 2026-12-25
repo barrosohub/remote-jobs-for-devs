@@ -13,6 +13,7 @@ import {
 } from "@/i18n/locale";
 import { rememberLocale } from "@/i18n/detection";
 import { useMessage } from "@/i18n/useMessage";
+import { capture } from "@/shared/posthog";
 import { cn } from "@/shared/utils/cn";
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -96,6 +97,9 @@ export function PageShell({
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-divider px-4 py-5 text-body-sm text-content-muted desk:py-2">
         <a
           href={site.repositoryUrl}
+          onClick={() => {
+            capture("repository_link_clicked");
+          }}
           className="flex min-h-6 items-center gap-2 underline-offset-4 hover:text-content hover:underline"
         >
           <Code aria-hidden="true" className="size-4" />
@@ -109,6 +113,9 @@ export function PageShell({
                 <a
                   key="donate"
                   href={site.donateUrl}
+                  onClick={() => {
+                    capture("donate_link_clicked");
+                  }}
                   className="font-medium text-highlight underline underline-offset-3"
                 >
                   {chunks}
@@ -129,7 +136,13 @@ const linkStyle =
 function SuggestLink(): React.JSX.Element {
   const t = useMessage();
   return (
-    <a href={site.suggestUrl} className={linkStyle}>
+    <a
+      href={site.suggestUrl}
+      onClick={() => {
+        capture("platform_suggestion_clicked");
+      }}
+      className={linkStyle}
+    >
       {t("nav.suggest")}
     </a>
   );
@@ -156,6 +169,12 @@ function LanguageLinks({
       hrefLang={option}
       onClick={() => {
         rememberLocale(option);
+        if (option !== locale) {
+          capture("language_changed", {
+            from_language: locale,
+            to_language: option,
+          });
+        }
       }}
       aria-current={option === locale ? "page" : undefined}
       className={cn(

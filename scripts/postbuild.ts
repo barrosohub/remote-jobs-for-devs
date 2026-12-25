@@ -49,9 +49,14 @@ function contentSecurityPolicy(html: string): string {
       // Cloudflare adds its Web Analytics script to every page of the domain. It
       // reports to /cdn-cgi/rum, on the same origin.
       "https://static.cloudflareinsights.com",
+      // PostHog loads its session replay and survey scripts when needed.
+      "https://*.posthog.com",
     ].join(" "),
     `style-src 'self' ${sha256(css)}`,
-    "connect-src 'self'",
+    // PostHog receives events and serves its settings.
+    "connect-src 'self' https://*.posthog.com",
+    // Session replay compresses recordings in a worker.
+    "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

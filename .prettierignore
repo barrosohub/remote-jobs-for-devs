@@ -5,3 +5,5 @@ playwright-report/
 test-results/
 src/app/design-tokens.css
 public/fonts/
+# The PostHog section is managed by hog.
+AGENTS.md

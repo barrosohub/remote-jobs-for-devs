@@ -1,5 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useMessage } from "@/i18n/useMessage";
+import { capture, log } from "@/shared/posthog";
 
 export const THEME_STORAGE_KEY = "theme";
 
@@ -10,10 +11,12 @@ function toggleTheme(): void {
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = current === "dark" ? "light" : "dark";
   root.dataset.theme = next;
+  capture("theme_changed", { theme: next });
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {
     // Storage can be blocked. The theme then lasts until the page reloads.
+    log("warn", "theme preference not saved");
   }
 }
 

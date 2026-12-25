@@ -122,6 +122,8 @@ jobs:
           VITE_SITE_URL: ${{ vars.SITE_URL }}
           VITE_ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING || 'false' }}
           VITE_APP_RELEASE: ${{ github.sha }}
+          VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          VITE_PUBLIC_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
 
       - name: Deploy
         run: pnpm run deploy

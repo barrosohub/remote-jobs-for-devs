@@ -2,9 +2,11 @@ import { ExternalLink, X } from "lucide-react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { correctionUrl } from "@/config/site";
 import { useMessage } from "@/i18n/useMessage";
+import { capture } from "@/shared/posthog";
 import { cn } from "@/shared/utils/cn";
 import type { PlatformEntry } from "../entry";
 import { costLabel, focusLabel, languageLabel, typeLabel } from "../labels";
+import { platformProperties } from "../tracking";
 import { OpenToBadge } from "./OpenToBadge";
 import { PlatformIcon } from "./PlatformIcon";
 
@@ -101,6 +103,9 @@ function Actions({
         href={url}
         target="_blank"
         rel="noopener"
+        onClick={() => {
+          capture("platform_visit_clicked", platformProperties(platform));
+        }}
         className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover desk:min-h-10"
       >
         {t("detail.visit", { name })}
@@ -109,6 +114,9 @@ function Actions({
       </a>
       <a
         href={correctionUrl(name)}
+        onClick={() => {
+          capture("platform_correction_clicked", platformProperties(platform));
+        }}
         className="self-center px-2 py-2 text-body-sm text-content-muted underline-offset-4 hover:text-content hover:underline"
       >
         {t("detail.correct")}
@@ -163,6 +171,12 @@ function Evidence({
                 href={sourceUrl}
                 target="_blank"
                 rel="noopener"
+                onClick={() => {
+                  capture(
+                    "platform_source_clicked",
+                    platformProperties(platform),
+                  );
+                }}
                 className="py-1.5 underline underline-offset-3 hover:text-content"
               >
                 {chunks}

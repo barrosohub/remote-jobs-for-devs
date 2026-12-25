@@ -11,6 +11,9 @@ const publicEnvSchema = z.object({
   /** Search engines stay blocked until the final domain is live. */
   VITE_ALLOW_INDEXING: z.stringbool().default(false),
   VITE_APP_RELEASE: z.string().min(1).default("local"),
+  /** PostHog stays off unless both are set, so neither one can stop a build. */
+  VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: z.string().trim().optional(),
+  VITE_PUBLIC_POSTHOG_HOST: z.string().trim().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

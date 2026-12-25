@@ -9,6 +9,7 @@ import {
   serializeFilters,
   type Filters,
 } from "../filters";
+import { trackFiltersChange } from "../tracking";
 
 const SELECTED_PARAM = "platform";
 
@@ -86,6 +87,7 @@ export function usePlatformFilters(
     hasFilters: serializeFilters(view.filters).size > 0,
     ready,
     setFilters: (filters) => {
+      trackFiltersChange(platforms, view.filters, filters);
       update({ ...view, filters });
     },
     select,

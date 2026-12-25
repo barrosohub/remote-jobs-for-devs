@@ -25,8 +25,10 @@ test("reads the evidence of a platform using the keyboard", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.keyboard.press("Control+k");
   const search = page.getByRole("searchbox", { name: "Search platforms" });
+  // The shortcut works once the page is interactive.
+  await expect(search).toBeEnabled();
+  await page.keyboard.press("Control+k");
   await expect(search).toBeFocused();
   await page.keyboard.type("gun.io");
   await expect(page.getByRole("status")).toHaveText(/^1 of/);

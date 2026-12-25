@@ -1,6 +1,5 @@
 [
   { "page": "index.html", "scriptsKiB": 160, "totalKiB": 260 },
   { "page": "es/index.html", "scriptsKiB": 160, "totalKiB": 260 },
-  { "page": "categories/free/index.html", "scriptsKiB": 160, "totalKiB": 260 },
-  { "page": "categories/index.html", "scriptsKiB": 160, "totalKiB": 245 }
+  { "page": "categories/free/index.html", "scriptsKiB": 160, "totalKiB": 260 }
 ]

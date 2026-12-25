@@ -1,7 +1,7 @@
 import { Code, Menu } from "lucide-react";
 import { FormattedMessage } from "react-intl";
 import { Link, useLocation } from "react-router";
-import { categoriesPaths, homePaths } from "@/config/paths";
+import { homePaths } from "@/config/paths";
 import { site } from "@/config/site";
 import {
   languageTag,
@@ -14,6 +14,7 @@ import {
 import { rememberLocale } from "@/i18n/detection";
 import { useMessage } from "@/i18n/useMessage";
 import { cn } from "@/shared/utils/cn";
+import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface PageShellProps {
@@ -34,7 +35,7 @@ export function PageShell({
 
   return (
     <div className="flex min-h-dvh flex-col desk:h-dvh">
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-6 border-b border-divider bg-surface pr-1 pl-4 desk:pr-4">
+      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-divider bg-surface pr-1 pl-4 desk:gap-6 desk:pr-4">
         {search !== undefined && (
           <a
             href="#platforms"
@@ -48,7 +49,7 @@ export function PageShell({
           to={homePaths[locale]}
           className="flex items-center gap-2 text-base font-semibold tracking-tight whitespace-nowrap"
         >
-          <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+          <BrandMark />
           {site.name}
         </Link>
         {search !== undefined && (
@@ -59,7 +60,7 @@ export function PageShell({
             aria-label={t("nav.main")}
             className="hidden items-center gap-1 text-body-sm font-medium desk:flex"
           >
-            <NavLinks locale={locale} />
+            <SuggestLink />
             <span
               aria-hidden="true"
               className="mx-1.5 h-4 border-l border-divider"
@@ -79,7 +80,7 @@ export function PageShell({
               aria-label={t("nav.main")}
               className="absolute inset-x-0 top-12 grid border-b border-divider bg-surface-panel p-2 text-base shadow-lg"
             >
-              <NavLinks locale={locale} />
+              <SuggestLink />
               <span
                 aria-hidden="true"
                 className="mx-3 my-2 border-t border-divider"
@@ -125,21 +126,12 @@ export function PageShell({
 const linkStyle =
   "flex min-h-11 items-center rounded-md px-3 text-content-muted hover:bg-surface-raised hover:text-content aria-[current=page]:text-content desk:min-h-8 desk:px-2.5";
 
-function NavLinks({ locale }: { locale: Locale }): React.JSX.Element {
+function SuggestLink(): React.JSX.Element {
   const t = useMessage();
   return (
-    <>
-      <Link
-        prefetch="intent"
-        to={categoriesPaths[locale]}
-        className={linkStyle}
-      >
-        {t("nav.categories")}
-      </Link>
-      <a href={site.suggestUrl} className={linkStyle}>
-        {t("nav.suggest")}
-      </a>
-    </>
+    <a href={site.suggestUrl} className={linkStyle}>
+      {t("nav.suggest")}
+    </a>
   );
 }
 

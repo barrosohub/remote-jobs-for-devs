@@ -7,7 +7,6 @@
 | Home             |          152 KiB |       160 KiB |        253 KiB |     260 KiB |
 | Home, in Spanish |          152 KiB |       160 KiB |        253 KiB |     260 KiB |
 | Largest category |          152 KiB |       160 KiB |        245 KiB |     260 KiB |
-| Category index   |          151 KiB |       160 KiB |        230 KiB |     245 KiB |
 
 Measured on 2026-12-25. Sizes are gzip, except the two fonts, which are compressed already. The total covers the page with its styles inside, its scripts, and both fonts. It leaves out the platform icons, which load as the reader scrolls, and the analytics script that Cloudflare adds.
 

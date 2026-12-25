@@ -1,5 +1,5 @@
 import type { Config } from "@react-router/dev/config";
-import { categoriesPaths, homePaths } from "./src/config/paths.ts";
+import { homePaths } from "./src/config/paths.ts";
 import {
   CATEGORIES,
   categoryPaths,
@@ -11,7 +11,6 @@ export default {
   ssr: false,
   prerender: [
     ...Object.values(homePaths),
-    ...Object.values(categoriesPaths),
     ...CATEGORIES.flatMap((category) => Object.values(categoryPaths(category))),
     "/404",
     "/pt/404",

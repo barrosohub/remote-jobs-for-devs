@@ -32,7 +32,13 @@ function row(platform: Platform): string {
 }
 
 const platforms = await readPlatforms();
+const checked = platforms
+  .map((platform) => platform.verifiedAt)
+  .sort()
+  .at(-1);
 const table = [
+  `**${String(platforms.length)} platforms**, last checked on ${String(checked)}.`,
+  "",
   "| Platform | Who can apply | Type | Cost to you | What it is |",
   "| --- | --- | --- | --- | --- |",
   ...platforms.map(row),

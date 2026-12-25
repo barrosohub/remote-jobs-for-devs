@@ -9,7 +9,6 @@ const PAGES = [
   ["/", "dark"],
   ["/pt/?region=europe&open=varies", "light"],
   ["/es/?q=zzzz", "dark"],
-  ["/categories/", "light"],
   ["/categories/latin-america/", "dark"],
 ] as const;
 

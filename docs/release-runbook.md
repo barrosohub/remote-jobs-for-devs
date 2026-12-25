@@ -35,7 +35,7 @@ To change the domain:
 
 ## What identifies a release
 
-Every page has `<meta name="release">` with the commit it was built from. The deploy job ends by running `scripts/smoke.ts` against `SITE_URL`: it checks the three languages, a category, the 404 page, the security headers, and that the release is the new one. If it fails, follow the [rollback runbook](rollback-runbook.md).
+Every page has `<meta name="release">` with the commit it was built from. The deploy job ends by running `scripts/smoke.ts` against `SITE_URL`: it checks the three languages, a category, a redirect, the 404 page, the security headers, and that the release is the new one. If it fails, follow the [rollback runbook](rollback-runbook.md).
 
 ## Before merging
 

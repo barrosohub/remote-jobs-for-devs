@@ -10,7 +10,6 @@ import {
 function pages(locale: string, categories: string): RouteConfigEntry[] {
   return [
     index("routes/home.tsx", { id: `${locale}-home` }),
-    route(categories, "routes/categories.tsx", { id: `${locale}-categories` }),
     route(`${categories}/:slug`, "routes/category.tsx", {
       id: `${locale}-category`,
     }),

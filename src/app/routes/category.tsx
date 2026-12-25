@@ -4,7 +4,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
-import { categoriesPaths, homePaths } from "@/config/paths";
+import { homePaths } from "@/config/paths";
 import { site } from "@/config/site";
 import {
   CATEGORIES,
@@ -68,10 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({
       title,
       description,
       platforms: loaderData?.platforms ?? [],
-      parents: [
-        { name: site.name, path: homePaths[locale] },
-        { name: text["categories.title"], path: categoriesPaths[locale] },
-      ],
+      parents: [{ name: site.name, path: homePaths[locale] }],
     }),
   ];
 };

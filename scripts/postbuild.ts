@@ -4,10 +4,31 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadEnv } from "vite";
 import { parsePublicEnv } from "../src/config/env.schema.ts";
+import { writeAgentFiles } from "./agent-files.ts";
 
 const root = join(import.meta.dirname, "..");
 const outDir = join(root, "dist/client");
 const env = parsePublicEnv(loadEnv("production", root, "VITE_"));
+
+function sha256(code: string): string {
+  return `'sha256-${createHash("sha256").update(code).digest("base64")}'`;
+}
+
+/**
+ * Puts the stylesheet in the page, so the first paint does not wait for another
+ * round trip. The link stays for React, which expects it, but a disabled link is
+ * not downloaded.
+ */
+async function inlineStyles(html: string): Promise<string> {
+  const link = /<link rel="stylesheet" href="([^"]+)"\/>/.exec(html);
+  if (!link?.[1]) throw new Error("No stylesheet found");
+  const css = await readFile(join(outDir, link[1]), "utf8");
+  return html.replace(
+    link[0],
+    () =>
+      `<style>${css.trim()}</style><link rel="stylesheet" href="${String(link[1])}" disabled=""/>`,
+  );
+}
 
 /**
  * React Router inlines the page data as scripts, so the policy lists the hash of
@@ -16,11 +37,10 @@ const env = parsePublicEnv(loadEnv("production", root, "VITE_"));
  * that a <meta> policy cannot carry are in public/_headers.
  */
 function contentSecurityPolicy(html: string): string {
+  const [, css = ""] = /<style>(.*?)<\/style>/s.exec(html) ?? [];
   const hashes = [
     ...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gs),
-  ]
-    .map(([, code = ""]) => createHash("sha256").update(code).digest("base64"))
-    .map((hash) => `'sha256-${hash}'`);
+  ].map(([, code = ""]) => sha256(code));
   return [
     "default-src 'self'",
     [
@@ -30,6 +50,7 @@ function contentSecurityPolicy(html: string): string {
       // reports to /cdn-cgi/rum, on the same origin.
       "https://static.cloudflareinsights.com",
     ].join(" "),
+    `style-src 'self' ${sha256(css)}`,
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -56,7 +77,7 @@ await rm(join(outDir, "__spa-fallback.html"), { force: true });
 const pages = globSync("**/*.html", { cwd: outDir }).sort();
 for (const page of pages) {
   const file = join(outDir, page);
-  const html = await readFile(file, "utf8");
+  const html = await inlineStyles(await readFile(file, "utf8"));
   const policy = contentSecurityPolicy(html);
   const secured = html.replace(
     /<head>/,
@@ -96,5 +117,7 @@ await writeFile(
     "",
   ].join("\n"),
 );
+
+await writeAgentFiles(outDir, env.VITE_SITE_URL);
 
 console.log(`postbuild: secured ${String(pages.length)} pages`);

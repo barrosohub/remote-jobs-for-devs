@@ -130,3 +130,14 @@ test("lists every platform and its details without JavaScript", async ({
   ).toBeVisible();
   await context.close();
 });
+
+test("gives programs the same list as the page", async ({ page, request }) => {
+  await page.goto("/");
+  const total = await page.locator("main summary").count();
+  const data = (await (await request.get("/platforms.json")).json()) as {
+    platforms: unknown[];
+  };
+  expect(data.platforms).toHaveLength(total);
+  const guide = await (await request.get("/llms.txt")).text();
+  expect(guide).toContain("## Platforms");
+});

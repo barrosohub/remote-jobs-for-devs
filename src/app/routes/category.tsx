@@ -90,6 +90,7 @@ export default function CategoryPage(): React.JSX.Element {
         <p>
           {t(category.intro)}{" "}
           <Link
+            prefetch="intent"
             to={homePaths[locale]}
             className="text-highlight underline underline-offset-3"
           >

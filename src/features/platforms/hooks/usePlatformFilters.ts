@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useHydrated } from "@/shared/hooks/useHydrated";
 import type { PlatformEntry } from "../entry";
@@ -41,6 +41,7 @@ export interface PlatformFilters {
   /** False until the page can react to input. */
   ready: boolean;
   setFilters: (filters: Filters) => void;
+  /** Keeps its identity, so opening a row does not render the others. */
   select: (slug: string | null) => void;
 }
 
@@ -68,6 +69,16 @@ export function usePlatformFilters(
     });
   }
 
+  const latestView = useRef(view);
+  const latestUpdate = useRef(update);
+  useEffect(() => {
+    latestView.current = view;
+    latestUpdate.current = update;
+  });
+  const select = useCallback((selected: string | null) => {
+    latestUpdate.current({ ...latestView.current, selected });
+  }, []);
+
   return {
     filters: view.filters,
     results,
@@ -77,8 +88,6 @@ export function usePlatformFilters(
     setFilters: (filters) => {
       update({ ...view, filters });
     },
-    select: (selected) => {
-      update({ ...view, selected });
-    },
+    select,
   };
 }

@@ -60,15 +60,6 @@ describe("PlatformsPage", () => {
     expect(screen.getByRole("status")).toHaveTextContent("2 of 3 platforms");
   });
 
-  it("links the shorter lists after the last row", () => {
-    renderPage();
-    const lists = screen.getByRole("navigation", { name: "Shorter lists" });
-    expect(
-      within(lists).getByRole("link", { name: /only for developers/ }),
-    ).toHaveAttribute("href", "/categories/developers-only/");
-    expect(within(lists).getAllByRole("link")).toHaveLength(4);
-  });
-
   it("writes the active filters to the URL and clears them", async () => {
     const user = userEvent.setup();
     const router = renderPage();

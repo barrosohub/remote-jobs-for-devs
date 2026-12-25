@@ -2,6 +2,8 @@
 
 Remote job platforms for developers anywhere in the world. For each one, the list says who can apply, by where they live, and links the page that shows it.
 
+**[remotejobsfor.dev](https://remotejobsfor.dev)**
+
 The list is also a website in English, Portuguese, and Spanish, with search and filters. It is built from the files in [`data/platforms`](data/platforms), and so is the table below.
 
 ## Platforms

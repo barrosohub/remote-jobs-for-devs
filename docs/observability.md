@@ -13,4 +13,4 @@ To tie a problem to a release, compare the time it started with the `<meta name=
 
 ## Privacy
 
-Cloudflare Web Analytics uses no cookies and does not follow people between sites. It is loaded only when `CF_ANALYTICS_TOKEN` is set. The theme and the language picked by hand stay in the browser, in `localStorage`, and are never sent.
+Cloudflare Web Analytics uses no cookies and does not follow people between sites. Cloudflare adds its script to the pages of `remotejobsfor.dev`, so it is not in this repository. To turn it off, open **Web Analytics** in the Cloudflare dashboard. The theme and the language picked by hand stay in the browser, in `localStorage`, and are never sent.

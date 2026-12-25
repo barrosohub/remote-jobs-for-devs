@@ -11,14 +11,6 @@ const publicEnvSchema = z.object({
   /** Search engines stay blocked until the final domain is live. */
   VITE_ALLOW_INDEXING: z.stringbool().default(false),
   VITE_APP_RELEASE: z.string().min(1).default("local"),
-  /**
-   * Cloudflare Web Analytics site token, a public value. Absent or empty, as CI
-   * passes an unset variable, means no analytics script.
-   */
-  VITE_CF_ANALYTICS_TOKEN: z
-    .string()
-    .transform((token) => token || undefined)
-    .optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

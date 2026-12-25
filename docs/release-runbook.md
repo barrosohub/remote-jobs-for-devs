@@ -10,25 +10,28 @@ The `deploy` job is skipped until `CLOUDFLARE_ACCOUNT_ID` exists.
 2. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to one account.
 3. In GitHub, open **Settings > Secrets and variables > Actions** and add:
 
-   | Kind     | Name                    | Value                                                       |
-   | -------- | ----------------------- | ----------------------------------------------------------- |
-   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                       |
-   | Variable | `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard                |
-   | Variable | `SITE_URL`              | `https://remote-jobs-for-devs.<your subdomain>.workers.dev` |
-   | Variable | `CF_ANALYTICS_TOKEN`    | Optional: the Web Analytics site token, a public value      |
+   | Kind     | Name                    | Value                                        |
+   | -------- | ----------------------- | -------------------------------------------- |
+   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                        |
+   | Variable | `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard |
+   | Variable | `ALLOW_INDEXING`        | `true` to let search engines list the site   |
+   | Variable | `SITE_URL`              | `https://remotejobsfor.dev`                  |
 
 4. Merge to `main`, or run the last CI workflow on `main` again.
 
-## Moving to the final domain
+## Domain
 
-Until then the pages carry `noindex`, so search engines do not learn the temporary address.
+The site lives at `https://remotejobsfor.dev`, registered in the same Cloudflare account and attached to the Worker under **Settings > Domains & Routes**. The `workers.dev` address still answers, and its pages name the domain as the canonical address.
 
-1. Add the domain to the Worker in Cloudflare, under **Settings > Domains & Routes**.
-2. Change the `SITE_URL` variable to the new address, without a slash at the end, and add `ALLOW_INDEXING` with the value `true`.
-3. Run the last CI workflow on `main` again.
-4. Add the domain to Google Search Console and to Bing Webmaster Tools, and submit `/sitemap.xml` to both. Other search engines and AI assistants use the Bing index.
-5. Check the home page and one category in the [Rich Results Test](https://search.google.com/test/rich-results).
-6. Put the address in the **Website** field of the GitHub repository and at the top of the README. Developers already link to the repository, so this is the first link the site gets.
+`ALLOW_INDEXING` is `true`. Without it, pages carry `noindex`.
+
+To change the domain:
+
+1. Add the new domain to the Worker in Cloudflare, under **Settings > Domains & Routes**.
+2. Change the `SITE_URL` variable, without a slash at the end, and run the last CI workflow on `main` again.
+3. Add the domain to Google Search Console and to Bing Webmaster Tools, and submit `/sitemap.xml` to both. Other search engines and AI assistants use the Bing index.
+4. Check the home page and one category in the [Rich Results Test](https://search.google.com/test/rich-results).
+5. Update the **Website** field of the GitHub repository and the address at the top of the README.
 
 ## What identifies a release
 

@@ -59,7 +59,7 @@ export const meta: MetaFunction<typeof loader> = ({
     ...pageMeta({
       locale,
       paths,
-      title: text["category.meta.title"].replace("{title}", title),
+      title: `${title} | ${site.name}`,
       description,
     }),
     listPageData({

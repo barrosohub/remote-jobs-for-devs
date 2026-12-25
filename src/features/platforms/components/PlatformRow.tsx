@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { memo, Suspense } from "react";
+import { memo, Suspense, useState } from "react";
 import { useMessage } from "@/i18n/useMessage";
 import type { PlatformEntry } from "../entry";
 import { costLabel, typeLabel } from "../labels";
@@ -30,6 +30,17 @@ export const PlatformRow = memo(function PlatformRow(
 });
 
 /**
+ * Stands for the details that are already in the HTML. React leaves them alone
+ * until the row opens for the first time, which is most of the work of making
+ * the page interactive.
+ */
+function PrerenderedDetails(): React.JSX.Element {
+  return (
+    <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+  );
+}
+
+/**
  * One native disclosure for both layouts: the details open inside the row on
  * small screens and fill the third column on wide ones, where the closest
  * positioned ancestor is the workspace. It also works without JavaScript.
@@ -40,6 +51,8 @@ function Row({
   onSelect,
 }: PlatformRowProps): React.JSX.Element {
   const t = useMessage();
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
 
   return (
     // Closed rows off the screen are not drawn until they are near it. An open
@@ -54,7 +67,10 @@ function Row({
           }}
           className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-2 border-transparent py-3 pr-4 pl-3.5 -outline-offset-2 group-open:border-l-highlight group-open:bg-surface-selected hover:not-group-open:bg-surface-raised desk:grid-cols-[auto_minmax(0,1fr)_auto] desk:gap-y-0.5 desk:py-2.5"
         >
-          <PlatformIcon platform={platform} className="desk:row-span-2" />
+          <PlatformIcon
+            platform={platform}
+            className="flex size-9 desk:row-span-2"
+          />
           <span className="font-semibold desk:hidden">{platform.name}</span>
           <ChevronDown
             aria-hidden="true"
@@ -83,16 +99,20 @@ function Row({
           </span>
         </summary>
         <div className="border-l-2 border-l-highlight bg-surface-selected pt-1 pr-4 pb-4 pl-3.5 desk:absolute desk:inset-y-0 desk:right-0 desk:w-(--details) desk:overflow-y-auto desk:border-l desk:border-l-divider desk:@container desk:bg-surface-panel desk:p-6 xl:desk:p-8">
-          <PlatformDetails
-            platform={platform}
-            onClose={(event) => {
-              // A click must not scroll the list; a key press may.
-              document
-                .getElementById(platform.slug)
-                ?.focus({ preventScroll: event.detail > 0 });
-              onSelect(null);
-            }}
-          />
+          {import.meta.env.SSR || opened ? (
+            <PlatformDetails
+              platform={platform}
+              onClose={(event) => {
+                // A click must not scroll the list; a key press may.
+                document
+                  .getElementById(platform.slug)
+                  ?.focus({ preventScroll: event.detail > 0 });
+                onSelect(null);
+              }}
+            />
+          ) : (
+            <PrerenderedDetails />
+          )}
         </div>
       </details>
     </li>

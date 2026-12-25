@@ -1,5 +1,4 @@
 import { Code, Menu } from "lucide-react";
-import { FormattedMessage } from "react-intl";
 import { Link, useLocation } from "react-router";
 import { homePaths } from "@/config/paths";
 import { site } from "@/config/site";
@@ -12,6 +11,7 @@ import {
   type LocalizedPaths,
 } from "@/i18n/locale";
 import { rememberLocale } from "@/i18n/detection";
+import { LinkedMessage } from "@/i18n/LinkedMessage";
 import { useMessage } from "@/i18n/useMessage";
 import { track } from "@/shared/analytics";
 import { cn } from "@/shared/utils/cn";
@@ -103,22 +103,19 @@ export function PageShell({
           {t("footer.source")}
         </a>
         <p>
-          <FormattedMessage
+          <LinkedMessage
             id="footer.donate"
-            values={{
-              link: (chunks) => (
-                <a
-                  key="donate"
-                  href={site.donateUrl}
-                  onClick={() => {
-                    track("donate_clicked", {});
-                  }}
-                  className="font-medium text-highlight underline underline-offset-3"
-                >
-                  {chunks}
-                </a>
-              ),
-            }}
+            link={(text) => (
+              <a
+                href={site.donateUrl}
+                onClick={() => {
+                  track("donate_clicked", {});
+                }}
+                className="font-medium text-highlight underline underline-offset-3"
+              >
+                {text}
+              </a>
+            )}
           />
         </p>
         <p>{t("footer.note")}</p>
@@ -128,12 +125,12 @@ export function PageShell({
 }
 
 const linkStyle =
-  "flex min-h-11 items-center rounded-md px-3 text-content-muted hover:bg-surface-raised hover:text-content aria-[current=page]:text-content desk:min-h-8 desk:px-2.5";
+  "flex min-h-11 items-center rounded-md px-3 text-content-muted hover:bg-surface-raised hover:text-content aria-[current=page]:text-content desk:min-h-8";
 
 function SuggestLink(): React.JSX.Element {
   const t = useMessage();
   return (
-    <a href={site.suggestUrl} className={linkStyle}>
+    <a href={site.suggestUrl} className={cn(linkStyle, "desk:px-2.5")}>
       {t("nav.suggest")}
     </a>
   );
@@ -165,7 +162,9 @@ function LanguageLinks({
       className={cn(
         linkStyle,
         "aria-[current=page]:font-semibold",
-        compact && "font-mono text-code-sm uppercase desk:px-1.5",
+        compact
+          ? "font-mono text-code-sm uppercase desk:px-1.5"
+          : "desk:px-2.5",
       )}
     >
       {compact ? (

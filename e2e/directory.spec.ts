@@ -161,3 +161,17 @@ test("keeps files for a year and never keeps a missing one", async ({
   expect(missing.headers()["cache-control"]).toBe("no-store");
   expect(missing.headers()["x-content-type-options"]).toBe("nosniff");
 });
+
+test("has each page in Markdown, in its language", async ({ request }) => {
+  const page = await request.get("/pt/categorias/gratis/index.md");
+  expect(page.status()).toBe(200);
+  expect(page.headers()["content-type"]).toContain("text/markdown");
+  expect(page.headers().vary).toMatch(/accept(,|$)/i);
+  const text = await page.text();
+  expect(text).toContain("# Plataformas de trabalho remoto grátis para devs");
+  expect(text).toMatch(/- Fonte: \[[^\]]+\]\(https:/);
+
+  const html = await request.get("/pt/categorias/gratis/");
+  expect(html.headers()["content-type"]).toContain("text/html");
+  expect(html.headers().vary).toMatch(/accept(,|$)/i);
+});

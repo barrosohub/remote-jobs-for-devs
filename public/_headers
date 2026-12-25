@@ -19,3 +19,31 @@
 
 /platforms.json
   Access-Control-Allow-Origin: *
+
+# Each page has an HTML and a Markdown version, chosen by the Accept header.
+/
+  Vary: Accept
+
+/pt/
+  Vary: Accept
+
+/es/
+  Vary: Accept
+
+/categories/*
+  Vary: Accept
+
+/pt/categorias/*
+  Vary: Accept
+
+/es/categorias/*
+  Vary: Accept
+
+/index.md
+  Vary: Accept
+
+/pt/index.md
+  Vary: Accept
+
+/es/index.md
+  Vary: Accept

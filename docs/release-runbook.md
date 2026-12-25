@@ -34,6 +34,17 @@ To change the domain:
 4. Check the home page and one category in the [Rich Results Test](https://search.google.com/test/rich-results).
 5. Update the **Website** field of the GitHub repository and the address at the top of the README.
 
+## Markdown for agents
+
+The build writes each page as Markdown too, in an `index.md` next to its `index.html`. A program that sends `Accept: text/markdown` gets it at the address of the page, through a URL rewrite rule in Cloudflare. The rule belongs to the domain, so create it again if the domain changes. Open the domain, then **Rules > Overview > Create rule > URL Rewrite Rule**:
+
+- **Name:** `Markdown for agents`
+- **When incoming requests match**, as a custom filter expression: `any(http.request.headers["accept"][*] contains "text/markdown") and ends_with(http.request.uri.path, "/")`
+- **Path**, rewrite to, dynamic: `concat(http.request.uri.path, "index.md")`
+- **Query:** preserve
+
+Cloudflare's own [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) needs a paid plan. To check the rule, `curl -H 'Accept: text/markdown' https://remotejobsfor.dev/pt/` must answer in Markdown, and without the header in HTML.
+
 ## What identifies a release
 
 Every page has `<meta name="release">` with the commit it was built from. The deploy job ends by running `scripts/smoke.ts` against `SITE_URL`: it checks the three languages, a category, a redirect, the 404 page, the security headers, and that the release is the new one. If it fails, follow the [rollback runbook](rollback-runbook.md).

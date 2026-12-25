@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { loadEnv } from "vite";
 import { parsePublicEnv } from "../src/config/env.schema.ts";
 import { writeAgentFiles } from "./agent-files.ts";
+import { writeMarkdownPages } from "./markdown-pages.ts";
 
 const root = join(import.meta.dirname, "..");
 const outDir = join(root, "dist/client");
@@ -110,10 +111,13 @@ await writeFile(
   ].join("\n"),
 );
 // Crawling stays open even before launch: a blocked page cannot show noindex.
+// The list is open data, so search engines and AI may all use it. The signals
+// are explained at https://contentsignals.org.
 await writeFile(
   join(outDir, "robots.txt"),
   [
     "User-agent: *",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
     "Allow: /",
     `Sitemap: ${new URL("sitemap.xml", env.VITE_SITE_URL).href}`,
     "",
@@ -121,5 +125,8 @@ await writeFile(
 );
 
 await writeAgentFiles(outDir, env.VITE_SITE_URL);
+const markdown = await writeMarkdownPages(outDir, env.VITE_SITE_URL);
 
-console.log(`postbuild: secured ${String(pages.length)} pages`);
+console.log(
+  `postbuild: secured ${String(pages.length)} pages, ${String(markdown)} also in Markdown`,
+);

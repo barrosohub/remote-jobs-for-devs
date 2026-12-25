@@ -55,6 +55,8 @@ export async function writeAgentFiles(
       "",
       "## Pages",
       "",
+      "Every page is also available as Markdown: ask for `text/markdown` in the `Accept` header, or add `index.md` to its address.",
+      "",
       `- [All platforms](${href(homePaths.en)}): also in [Portuguese](${href(homePaths.pt)}) and [Spanish](${href(homePaths.es)})`,
       ...CATEGORIES.map(
         (category) =>

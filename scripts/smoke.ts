@@ -17,6 +17,8 @@ const pages: Expected[] = [
   { path: "/es/", status: 200, includes: 'lang="es"' },
   { path: "/categories/free/", status: 200, includes: "<details" },
   { path: "/llms.txt", status: 200, includes: "## Platforms" },
+  { path: "/robots.txt", status: 200, includes: "Content-Signal: " },
+  { path: "/pt/index.md", status: 200, includes: "# Veja" },
   { path: "/platforms.json", status: 200, includes: "whoCanApply" },
   { path: "/no-such-page", status: 404, includes: "Page not found" },
 ];

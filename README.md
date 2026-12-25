@@ -106,6 +106,7 @@ The whole list is open, for your own project or for an AI assistant:
 | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | [`platforms.json`](https://remotejobsfor.dev/platforms.json) | Every platform, with who can apply, the source, and the date |
 | [`llms.txt`](https://remotejobsfor.dev/llms.txt)             | The same list as plain text, for AI assistants               |
+| [`index.md`](https://remotejobsfor.dev/index.md)             | Each page as Markdown, at its address plus `index.md`        |
 | [`data/platforms`](data/platforms)                           | The source files, one per platform                           |
 
 ## Run it locally

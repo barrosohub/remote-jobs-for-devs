@@ -30,8 +30,10 @@ export async function writeAgentFiles(
       url: href(homePaths.en),
       license: "MIT",
       updatedAt,
-      platforms: platforms.map(({ manualLinkCheck: _, ...platform }) => ({
+      platforms: platforms.map((platform) => ({
         ...platform,
+        // Only the link check needs it, and JSON leaves undefined out.
+        manualLinkCheck: undefined,
         whoCanApply: whoCanApply(platform),
         page: href(`${homePaths.en}?platform=${platform.slug}`),
       })),

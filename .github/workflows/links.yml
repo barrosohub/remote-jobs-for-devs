@@ -1,0 +1,50 @@
+name: Links
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check every link
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install from lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Request the links
+        id: links
+        run: node scripts/check-links.ts report.md
+
+      - name: Open an issue, or update the one that is open
+        if: ${{ steps.links.outputs.attention != '0' }}
+        run: |
+          number=$(gh issue list --label links --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh label create links --description "Links that need attention" --force
+            gh issue create --title "Platform links need attention" --label links --body-file report.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

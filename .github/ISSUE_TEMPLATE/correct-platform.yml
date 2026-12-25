@@ -1,0 +1,22 @@
+name: Correct a platform
+description: Something on the list is wrong or out of date.
+title: "Correct "
+labels: [platform]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What is wrong, and what is right?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the page that shows it
+      placeholder: https://

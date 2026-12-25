@@ -1,0 +1,44 @@
+name: Suggest a platform
+description: Add a platform where developers can find remote work.
+title: "Add "
+labels: [platform]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A platform qualifies when it gathers openings from more than one company, has openings for developers, and is in use. Platforms that only serve one country or region are welcome.
+  - type: input
+    id: platform
+    attributes:
+      label: Name of the platform
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link to its jobs or sign-up page
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: who-can-apply
+    attributes:
+      label: Who can apply?
+      options:
+        - People anywhere in the world
+        - It depends on each job
+        - Only people in certain regions or countries
+        - I don't know
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the page that shows who can apply
+      description: For example its FAQ. Leave it empty if you did not find one.
+      placeholder: https://
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: What it costs, which regions it serves, or whether you work there.

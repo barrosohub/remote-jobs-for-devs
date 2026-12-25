@@ -1,0 +1,43 @@
+/**
+ * Checks a deployed site: node scripts/smoke.ts https://example.com [release]
+ * The release is the value of VITE_APP_RELEASE the build should carry.
+ */
+const [origin, release] = process.argv.slice(2);
+if (!origin) throw new Error("Usage: node scripts/smoke.ts <url> [release]");
+
+interface Expected {
+  path: string;
+  status: number;
+  includes: string;
+}
+
+const pages: Expected[] = [
+  { path: "/", status: 200, includes: 'lang="en-US"' },
+  { path: "/pt/", status: 200, includes: 'lang="pt-BR"' },
+  { path: "/es/", status: 200, includes: 'lang="es"' },
+  { path: "/categories/free/", status: 200, includes: "<details" },
+  { path: "/no-such-page", status: 404, includes: "Page not found" },
+];
+
+const problems: string[] = [];
+for (const { path, status, includes } of pages) {
+  const response = await fetch(new URL(path, origin));
+  const html = await response.text();
+  if (response.status !== status) {
+    problems.push(`${path} answered ${response.status}, not ${status}`);
+  }
+  if (!html.includes(includes)) problems.push(`${path} has no ${includes}`);
+  if (release && !html.includes(`name="release" content="${release}"`)) {
+    problems.push(`${path} is not from release ${release}`);
+  }
+  if (response.headers.get("x-content-type-options") !== "nosniff") {
+    problems.push(`${path} is missing the security headers`);
+  }
+}
+
+if (problems.length > 0) {
+  console.error(problems.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log(`${origin} answers as expected`);
+}

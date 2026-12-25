@@ -54,11 +54,12 @@ The list is also a website in English, Portuguese, and Spanish, with search and 
 
 ## Suggest or correct a platform
 
-[Open an issue](https://github.com/barrosohub/remote-jobs-for-devs/issues/new/choose), or send a pull request that changes one file in `data/platforms`. [CONTRIBUTING.md](CONTRIBUTING.md) explains the fields. A platform qualifies when it:
+[Open an issue](https://github.com/barrosohub/remote-jobs-for-devs/issues/new/choose). Contributions are made through issues only, and pull requests from contributors are closed. [CONTRIBUTING.md](CONTRIBUTING.md) has the details. A platform qualifies when it:
 
 - gathers openings or projects from more than one company, so a single company's careers page does not;
 - has openings for developers;
-- is online and in use.
+- is online and in use;
+- publishes its terms, a privacy policy, and a way to contact it.
 
 Platforms that only serve one country or region are welcome.
 
@@ -74,7 +75,7 @@ pnpm dev
 | Command            | What it does                                                |
 | ------------------ | ----------------------------------------------------------- |
 | `pnpm data:readme` | Validates the platform files and updates the table above    |
-| `pnpm ci`          | Runs every check the pull request has to pass               |
+| `pnpm run ci`      | Runs every check that CI runs                               |
 | `pnpm build`       | Builds the static site into `dist/client`                   |
 | `pnpm preview`     | Serves the built site locally, as Cloudflare would serve it |
 

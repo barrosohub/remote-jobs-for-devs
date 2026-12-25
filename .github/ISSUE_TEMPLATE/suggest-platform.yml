@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A platform qualifies when it gathers openings from more than one company, has openings for developers, and is in use. Platforms that only serve one country or region are welcome.
+        A platform qualifies when it gathers openings from more than one company, has openings for developers, is in use, and publishes its terms, a privacy policy, and a way to contact it. Platforms that only serve one country or region are welcome.
   - type: input
     id: platform
     attributes:
@@ -37,8 +37,24 @@ body:
       label: Link to the page that shows who can apply
       description: For example its FAQ. Leave it empty if you did not find one.
       placeholder: https://
+  - type: input
+    id: privacy
+    attributes:
+      label: Link to its privacy policy
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Do you work for this platform, or did you make it?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
   - type: textarea
     id: notes
     attributes:
       label: Anything else?
-      description: What it costs, which regions it serves, or whether you work there.
+      description: What it costs, or which regions it serves.

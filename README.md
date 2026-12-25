@@ -59,7 +59,8 @@ The list is also a website in English, Portuguese, and Spanish, with search and 
 - gathers openings or projects from more than one company, so a single company's careers page does not;
 - has openings for developers;
 - is online and in use;
-- publishes its terms, a privacy policy, and a way to contact it.
+- publishes a privacy policy and a way to contact it;
+- shows its terms, if it asks for an account or a payment.
 
 Platforms that only serve one country or region are welcome.
 

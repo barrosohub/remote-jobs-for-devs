@@ -1,8 +1,10 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { parsePublicEnv } from "./src/config/env.schema.ts";
 
 export default defineConfig({
   plugins: [react()],
+  define: { __PUBLIC_ENV__: JSON.stringify(parsePublicEnv({})) },
   resolve: {
     tsconfigPaths: true,
   },

@@ -13,6 +13,7 @@ import {
 } from "@/i18n/locale";
 import { rememberLocale } from "@/i18n/detection";
 import { useMessage } from "@/i18n/useMessage";
+import { track } from "@/shared/analytics";
 import { cn } from "@/shared/utils/cn";
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -109,6 +110,9 @@ export function PageShell({
                 <a
                   key="donate"
                   href={site.donateUrl}
+                  onClick={() => {
+                    track("donate_clicked", {});
+                  }}
                   className="font-medium text-highlight underline underline-offset-3"
                 >
                   {chunks}

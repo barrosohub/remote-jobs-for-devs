@@ -21,33 +21,44 @@ const pages: Expected[] = [
   { path: "/no-such-page", status: 404, includes: "Page not found" },
 ];
 
-const problems: string[] = [];
-for (const { path, status, includes } of pages) {
-  const response = await fetch(new URL(path, origin));
-  const html = await response.text();
-  if (response.status !== status) {
-    problems.push(`${path} answered ${response.status}, not ${status}`);
+async function findProblems(): Promise<string[]> {
+  const problems: string[] = [];
+  for (const { path, status, includes } of pages) {
+    const response = await fetch(new URL(path, origin));
+    const html = await response.text();
+    if (response.status !== status) {
+      problems.push(`${path} answered ${response.status}, not ${status}`);
+    }
+    if (!html.includes(includes)) problems.push(`${path} has no ${includes}`);
+    const isPage = response.headers.get("content-type")?.includes("html");
+    if (
+      release &&
+      isPage &&
+      !html.includes(`name="release" content="${release}"`)
+    ) {
+      problems.push(`${path} is not from release ${release}`);
+    }
+    if (response.headers.get("x-content-type-options") !== "nosniff") {
+      problems.push(`${path} is missing the security headers`);
+    }
   }
-  if (!html.includes(includes)) problems.push(`${path} has no ${includes}`);
-  const isPage = response.headers.get("content-type")?.includes("html");
-  if (
-    release &&
-    isPage &&
-    !html.includes(`name="release" content="${release}"`)
-  ) {
-    problems.push(`${path} is not from release ${release}`);
+
+  // The categories page is gone. Its address was public, so it leads home.
+  const moved = await fetch(new URL("/pt/categorias/", origin), {
+    redirect: "manual",
+  });
+  if (moved.status !== 301 || moved.headers.get("location") !== "/pt/") {
+    problems.push("/pt/categorias/ does not redirect to /pt/");
   }
-  if (response.headers.get("x-content-type-options") !== "nosniff") {
-    problems.push(`${path} is missing the security headers`);
-  }
+  return problems;
 }
 
-// The categories page is gone. Its address was public, so it leads home.
-const moved = await fetch(new URL("/pt/categorias/", origin), {
-  redirect: "manual",
-});
-if (moved.status !== 301 || moved.headers.get("location") !== "/pt/") {
-  problems.push("/pt/categorias/ does not redirect to /pt/");
+// A new version takes a few seconds to reach every page.
+const ATTEMPTS = 6;
+let problems = await findProblems();
+for (let retry = 1; retry < ATTEMPTS && problems.length > 0; retry++) {
+  await new Promise((resolve) => setTimeout(resolve, 10_000));
+  problems = await findProblems();
 }
 
 if (problems.length > 0) {

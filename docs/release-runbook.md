@@ -10,12 +10,13 @@ The `deploy` job is skipped until `CLOUDFLARE_ACCOUNT_ID` exists.
 2. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to one account.
 3. In GitHub, open **Settings > Secrets and variables > Actions** and add:
 
-   | Kind     | Name                    | Value                                        |
-   | -------- | ----------------------- | -------------------------------------------- |
-   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                        |
-   | Variable | `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard |
-   | Variable | `ALLOW_INDEXING`        | `true` to let search engines list the site   |
-   | Variable | `SITE_URL`              | `https://remotejobsfor.dev`                  |
+   | Kind     | Name                    | Value                                                           |
+   | -------- | ----------------------- | --------------------------------------------------------------- |
+   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                           |
+   | Variable | `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard                    |
+   | Variable | `POSTHOG_TOKEN`         | Optional. The PostHog project token, `phc_...`, to count events |
+   | Variable | `ALLOW_INDEXING`        | `true` to let search engines list the site                      |
+   | Variable | `SITE_URL`              | `https://remotejobsfor.dev`                                     |
 
 4. Merge to `main`, or run the last CI workflow on `main` again.
 

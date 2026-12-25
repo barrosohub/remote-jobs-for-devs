@@ -11,6 +11,12 @@ const publicEnvSchema = z.object({
   /** Search engines stay blocked until the final domain is live. */
   VITE_ALLOW_INDEXING: z.stringbool().default(false),
   VITE_APP_RELEASE: z.string().min(1).default("local"),
+  /** PostHog project token, which is public. Empty turns the events off. */
+  VITE_POSTHOG_TOKEN: z
+    .string()
+    .regex(/^(phc_\w+)?$/, "Use the project token, never a personal key")
+    .default(""),
+  VITE_POSTHOG_HOST: z.url().default("https://us.i.posthog.com"),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

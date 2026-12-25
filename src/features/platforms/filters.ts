@@ -95,6 +95,22 @@ export function toggleFacet(
   return { ...filters, [key]: next };
 }
 
+/** The options that `next` turns on. The search text is left out on purpose. */
+export function addedFilters(
+  previous: Filters,
+  next: Filters,
+): { filter: string; value: string }[] {
+  const added = FACET_KEYS.flatMap((key) => {
+    const current: readonly string[] = previous[key];
+    return next[key]
+      .filter((value) => !current.includes(value))
+      .map((value) => ({ filter: key, value }));
+  });
+  return next.region && next.region !== previous.region
+    ? [{ filter: "region", value: next.region }, ...added]
+    : added;
+}
+
 /** Checkbox filters in use. Search and region have their own controls. */
 export function countActiveFacets(filters: Filters): number {
   return FACET_KEYS.reduce((total, key) => total + filters[key].length, 0);

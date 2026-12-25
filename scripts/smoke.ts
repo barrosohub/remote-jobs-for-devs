@@ -16,6 +16,8 @@ const pages: Expected[] = [
   { path: "/pt/", status: 200, includes: 'lang="pt-BR"' },
   { path: "/es/", status: 200, includes: 'lang="es"' },
   { path: "/categories/free/", status: 200, includes: "<details" },
+  { path: "/llms.txt", status: 200, includes: "## Platforms" },
+  { path: "/platforms.json", status: 200, includes: "whoCanApply" },
   { path: "/no-such-page", status: 404, includes: "Page not found" },
 ];
 
@@ -27,7 +29,12 @@ for (const { path, status, includes } of pages) {
     problems.push(`${path} answered ${response.status}, not ${status}`);
   }
   if (!html.includes(includes)) problems.push(`${path} has no ${includes}`);
-  if (release && !html.includes(`name="release" content="${release}"`)) {
+  const isPage = response.headers.get("content-type")?.includes("html");
+  if (
+    release &&
+    isPage &&
+    !html.includes(`name="release" content="${release}"`)
+  ) {
     problems.push(`${path} is not from release ${release}`);
   }
   if (response.headers.get("x-content-type-options") !== "nosniff") {

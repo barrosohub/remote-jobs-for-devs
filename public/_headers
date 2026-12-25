@@ -10,3 +10,12 @@
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+/og.png
+  Cache-Control: public, max-age=86400
+
+/platforms.json
+  Access-Control-Allow-Origin: *

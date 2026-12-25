@@ -21,6 +21,7 @@ export default function NotFound(): React.JSX.Element {
         </h1>
         <p className="mt-3 mb-6 text-content-muted">{t("notFound.body")}</p>
         <Link
+          prefetch="intent"
           to={homePaths[locale]}
           className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover"
         >

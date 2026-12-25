@@ -6,8 +6,18 @@ import {
   type Platform,
 } from "../src/features/platforms/schema.ts";
 import { compareByName } from "../src/features/platforms/sort.ts";
+import messages from "../src/i18n/en.json" with { type: "json" };
 
 export const root = join(import.meta.dirname, "..");
+
+const list = new Intl.ListFormat("en");
+
+/** Who can apply, in words, for the README and for llms.txt. */
+export function whoCanApply({ openTo }: Platform): string {
+  if (openTo.scope !== "regions") return messages[`open.${openTo.scope}`];
+  const areas = openTo.areas.map((area) => messages[`area.${area}`]);
+  return `${list.format(areas)} only`;
+}
 
 /** Reports every invalid file at once, not only the first. */
 export async function readPlatforms(): Promise<Platform[]> {

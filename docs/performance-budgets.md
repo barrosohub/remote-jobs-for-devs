@@ -4,12 +4,12 @@
 
 | Page             | Measured scripts | Scripts limit | Measured total | Total limit |
 | ---------------- | ---------------: | ------------: | -------------: | ----------: |
-| Home             |          150 KiB |       160 KiB |        245 KiB |     260 KiB |
-| Home, in Spanish |          150 KiB |       160 KiB |        245 KiB |     260 KiB |
-| Largest category |          151 KiB |       160 KiB |        240 KiB |     260 KiB |
-| Category index   |          151 KiB |       160 KiB |        229 KiB |     245 KiB |
+| Home             |          152 KiB |       160 KiB |        253 KiB |     260 KiB |
+| Home, in Spanish |          152 KiB |       160 KiB |        253 KiB |     260 KiB |
+| Largest category |          152 KiB |       160 KiB |        245 KiB |     260 KiB |
+| Category index   |          151 KiB |       160 KiB |        230 KiB |     245 KiB |
 
-Measured on 2026-12-25. Sizes are gzip, except the two fonts, which are compressed already. The total covers the page, its styles, its scripts, and both fonts. There are no images and, without the analytics token, no other origins.
+Measured on 2026-12-25. Sizes are gzip, except the two fonts, which are compressed already. The total covers the page with its styles inside, its scripts, and both fonts. It leaves out the platform icons, which load as the reader scrolls, and the analytics script that Cloudflare adds.
 
 ## Field targets
 
@@ -22,6 +22,14 @@ At the 75th percentile, on mobile and on desktop separately:
 | CLS    | ≤ 0.1    |
 
 Cloudflare Web Analytics reports the three once the site has traffic. Until then there is no field data, and the budget above does not prove these targets are met.
+
+## What keeps it fast
+
+- Pages are built ahead of time and served from Cloudflare's cache, close to the reader. Files with a hash in the name are kept by the browser for a year. The page itself is always checked again, so a release shows up at once.
+- The styles are inside the page, so the first paint takes one round trip less.
+- Each row of the list becomes interactive on its own (`PlatformRow.tsx`). A change that renders every row again undoes this.
+- Closed rows off the screen are not drawn until the reader gets near them.
+- Links inside the site load the next page when the pointer rests on them.
 
 ## Raising a limit
 

@@ -29,10 +29,10 @@ async function sum(paths: Iterable<string>): Promise<number> {
 for (const { page, scriptsKiB, totalKiB } of budgets) {
   const html = await readFile(join(outDir, page), "utf8");
   const scripts = new Set(html.match(/\/assets\/[\w.-]+\.js/g));
-  const styles = new Set(html.match(/\/assets\/[\w.-]+\.css/g));
   const fonts = ["fonts/inter-latin.woff2", "fonts/jetbrains-mono-latin.woff2"];
   const js = await sum(scripts);
-  const total = js + (await sum([page, ...styles, ...fonts]));
+  // The styles are inside the page, see scripts/postbuild.ts.
+  const total = js + (await sum([page, ...fonts]));
 
   console.log(
     `${page}: scripts ${js.toFixed(1)}/${scriptsKiB} KiB, total ${total.toFixed(1)}/${totalKiB} KiB`,

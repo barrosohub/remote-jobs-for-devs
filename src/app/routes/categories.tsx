@@ -58,6 +58,7 @@ export default function CategoriesPage(): React.JSX.Element {
         {CATEGORIES.map((category, index) => (
           <li key={category.slug.en} className="border-b border-divider">
             <Link
+              prefetch="intent"
               to={categoryPaths(category)[locale]}
               className="grid gap-x-6 gap-y-1 px-4 py-4 -outline-offset-2 hover:bg-surface-raised desk:grid-cols-[minmax(0,1fr)_auto] desk:items-center"
             >

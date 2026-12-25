@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { memo, Suspense } from "react";
 import { useMessage } from "@/i18n/useMessage";
 import type { PlatformEntry } from "../entry";
 import { costLabel, typeLabel } from "../labels";
@@ -9,31 +10,49 @@ import { PlatformIcon } from "./PlatformIcon";
 interface PlatformRowProps {
   platform: PlatformEntry;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /** Must keep its identity between renders, or every row renders again. */
+  onSelect: (slug: string | null) => void;
 }
+
+/**
+ * Nothing suspends here. The boundary lets React make the rows interactive one
+ * by one, instead of all in one long task. It has to stay inside memo(): a new
+ * render of a row that is still waiting forces the slow path.
+ */
+export const PlatformRow = memo(function PlatformRow(
+  props: PlatformRowProps,
+): React.JSX.Element {
+  return (
+    <Suspense>
+      <Row {...props} />
+    </Suspense>
+  );
+});
 
 /**
  * One native disclosure for both layouts: the details open inside the row on
  * small screens and fill the third column on wide ones, where the closest
  * positioned ancestor is the workspace. It also works without JavaScript.
  */
-export function PlatformRow({
+function Row({
   platform,
   open,
-  onOpenChange,
+  onSelect,
 }: PlatformRowProps): React.JSX.Element {
   const t = useMessage();
 
   return (
-    <li className="border-b border-divider">
+    // Closed rows off the screen are not drawn until they are near it. An open
+    // one is left out: its panel has to be placed against the workspace.
+    <li className="border-b border-divider [contain-intrinsic-block-size:auto_10.4rem] not-has-[[open]]:[content-visibility:auto] desk:[contain-intrinsic-block-size:auto_3.8rem]">
       <details name="platform" open={open} className="group">
         <summary
           id={platform.slug}
           onClick={(event) => {
             event.preventDefault();
-            onOpenChange(!open);
+            onSelect(open ? null : platform.slug);
           }}
-          className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-2 border-transparent px-4 py-3 -outline-offset-2 group-open:border-l-highlight group-open:bg-surface-selected hover:not-group-open:bg-surface-raised desk:grid-cols-[auto_minmax(0,1fr)_auto] desk:gap-y-0.5 desk:py-2.5"
+          className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-2 border-transparent py-3 pr-4 pl-3.5 -outline-offset-2 group-open:border-l-highlight group-open:bg-surface-selected hover:not-group-open:bg-surface-raised desk:grid-cols-[auto_minmax(0,1fr)_auto] desk:gap-y-0.5 desk:py-2.5"
         >
           <PlatformIcon platform={platform} className="desk:row-span-2" />
           <span className="font-semibold desk:hidden">{platform.name}</span>
@@ -63,7 +82,7 @@ export function PlatformRow({
               : t(costLabel[platform.candidateCost])}
           </span>
         </summary>
-        <div className="border-l-2 border-l-highlight bg-surface-selected px-4 pt-1 pb-4 desk:absolute desk:inset-y-0 desk:right-0 desk:w-(--details) desk:overflow-y-auto desk:border-l desk:border-l-divider desk:@container desk:bg-surface-panel desk:p-6 xl:desk:p-8">
+        <div className="border-l-2 border-l-highlight bg-surface-selected pt-1 pr-4 pb-4 pl-3.5 desk:absolute desk:inset-y-0 desk:right-0 desk:w-(--details) desk:overflow-y-auto desk:border-l desk:border-l-divider desk:@container desk:bg-surface-panel desk:p-6 xl:desk:p-8">
           <PlatformDetails
             platform={platform}
             onClose={(event) => {
@@ -71,7 +90,7 @@ export function PlatformRow({
               document
                 .getElementById(platform.slug)
                 ?.focus({ preventScroll: event.detail > 0 });
-              onOpenChange(false);
+              onSelect(null);
             }}
           />
         </div>

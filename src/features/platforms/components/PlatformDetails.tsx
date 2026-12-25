@@ -163,7 +163,7 @@ function Evidence({
                 href={sourceUrl}
                 target="_blank"
                 rel="noopener"
-                className="underline underline-offset-3 hover:text-content"
+                className="py-1.5 underline underline-offset-3 hover:text-content"
               >
                 {chunks}
                 <span className="sr-only"> {t("detail.newTab")}</span>

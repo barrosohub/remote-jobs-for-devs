@@ -44,6 +44,7 @@ export function PageShell({
           </a>
         )}
         <Link
+          prefetch="intent"
           to={homePaths[locale]}
           className="flex items-center gap-2 text-base font-semibold tracking-tight whitespace-nowrap"
         >
@@ -128,7 +129,11 @@ function NavLinks({ locale }: { locale: Locale }): React.JSX.Element {
   const t = useMessage();
   return (
     <>
-      <Link to={categoriesPaths[locale]} className={linkStyle}>
+      <Link
+        prefetch="intent"
+        to={categoriesPaths[locale]}
+        className={linkStyle}
+      >
         {t("nav.categories")}
       </Link>
       <a href={site.suggestUrl} className={linkStyle}>
@@ -152,6 +157,7 @@ function LanguageLinks({
 }: LanguageLinksProps): React.JSX.Element[] {
   return LOCALES.map((option) => (
     <Link
+      prefetch="intent"
       key={option}
       to={paths[option]}
       lang={languageTag[option]}

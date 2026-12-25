@@ -159,9 +159,7 @@ export function PlatformWorkspace({
                 key={platform.slug}
                 platform={platform}
                 open={platform.slug === selected}
-                onOpenChange={(open) => {
-                  select(open ? platform.slug : null);
-                }}
+                onSelect={select}
               />
             ))}
           </ul>

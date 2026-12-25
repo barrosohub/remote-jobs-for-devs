@@ -14,6 +14,7 @@ import {
 import { rememberLocale } from "@/i18n/detection";
 import { useMessage } from "@/i18n/useMessage";
 import { cn } from "@/shared/utils/cn";
+import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface PageShellProps {
@@ -47,7 +48,7 @@ export function PageShell({
           to={homePaths[locale]}
           className="flex items-center gap-2 text-base font-semibold tracking-tight whitespace-nowrap"
         >
-          <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+          <BrandMark />
           {site.name}
         </Link>
         {search !== undefined && (

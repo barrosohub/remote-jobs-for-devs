@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+  <img alt="" src="docs/brand/logo-light.svg" height="48">
+</picture>
+
 # Remote Jobs for Devs
 
 Remote job platforms for developers anywhere in the world. For each one, the list says who can apply, by where they live, and links the page that shows it.

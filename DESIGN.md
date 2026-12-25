@@ -212,6 +212,10 @@ None beyond colour transitions on hover. Filtering and selection are instant.
 - **Search field:** Ctrl K, or Command K, moves the focus to it. Single-key
   shortcuts are out because they clash with speech input (WCAG 2.1.4).
 
+### Brand
+
+The symbol is a door open between code brackets. In the header it is 24 px next to the name. The brackets take the text colour and the door is always violet. The favicon is a separate drawing, fitted to a 16 px grid, in white on violet: do not scale the symbol down to replace it. The files are in `docs/brand`, with the name drawn as shapes, and in `public`.
+
 ## Do's and Don'ts
 
 - Do keep violet for selection, active controls, "Worldwide", and the main button.

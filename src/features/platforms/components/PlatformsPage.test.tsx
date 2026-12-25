@@ -40,6 +40,12 @@ function row(name: string): HTMLElement {
   return details;
 }
 
+function summary(name: string): HTMLElement {
+  const element = row(name).querySelector("summary");
+  if (!element) throw new Error(`${name} has no summary`);
+  return element;
+}
+
 function rowNames(): (string | null)[] {
   return screen
     .queryAllByRole("heading", { level: 2, hidden: true })
@@ -93,12 +99,12 @@ describe("PlatformsPage", () => {
     const router = renderPage("/?platform=alfa");
     expect(row("Alfa")).toHaveAttribute("open");
 
-    await user.click(within(row("Charlie")).getByText("CH"));
+    await user.click(summary("Charlie"));
     expect(row("Charlie")).toHaveAttribute("open");
     expect(row("Alfa")).not.toHaveAttribute("open");
     expect(router.state.location.search).toBe("?platform=charlie");
 
-    await user.click(within(row("Charlie")).getByText("CH"));
+    await user.click(summary("Charlie"));
     expect(row("Charlie")).not.toHaveAttribute("open");
     expect(row("Alfa")).not.toHaveAttribute("open");
     expect(router.state.location.search).toBe("");

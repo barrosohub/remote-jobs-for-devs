@@ -175,3 +175,20 @@ test("has each page in Markdown, in its language", async ({ request }) => {
   expect(html.headers()["content-type"]).toContain("text/html");
   expect(html.headers().vary).toMatch(/accept(,|$)/i);
 });
+
+test("points programs to files that exist", async ({ request }) => {
+  for (const path of ["/", "/pt/", "/es/categorias/gratis/"]) {
+    const page = await request.get(path);
+    const { link = "" } = page.headers();
+    expect(link).toContain(
+      `<${path}index.md>; rel="alternate"; type="text/markdown"`,
+    );
+    for (const [, file = "", type = ""] of link.matchAll(
+      /<([^>]+)>;[^,]*type="([^"]+)"/g,
+    )) {
+      const target = await request.get(file);
+      expect(target.status(), file).toBe(200);
+      expect(target.headers()["content-type"], file).toContain(type);
+    }
+  }
+});

@@ -20,24 +20,37 @@
 /platforms.json
   Access-Control-Allow-Origin: *
 
-# Each page has an HTML and a Markdown version, chosen by the Accept header.
+# Each page has an HTML and a Markdown version, chosen by the Accept header. The
+# Link header tells programs about it, the summary for AI, and the data.
 /
   Vary: Accept
+  Link: </index.md>; rel="alternate"; type="text/markdown", </platforms.json>; rel="alternate"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
 
 /pt/
   Vary: Accept
+  Link: </pt/index.md>; rel="alternate"; type="text/markdown", </platforms.json>; rel="alternate"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
 
 /es/
   Vary: Accept
+  Link: </es/index.md>; rel="alternate"; type="text/markdown", </platforms.json>; rel="alternate"; type="application/json", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
 
 /categories/*
   Vary: Accept
 
+/categories/:slug/
+  Link: </categories/:slug/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
 /pt/categorias/*
   Vary: Accept
 
+/pt/categorias/:slug/
+  Link: </pt/categorias/:slug/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
 /es/categorias/*
   Vary: Accept
+
+/es/categorias/:slug/
+  Link: </es/categorias/:slug/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
 
 /index.md
   Vary: Accept

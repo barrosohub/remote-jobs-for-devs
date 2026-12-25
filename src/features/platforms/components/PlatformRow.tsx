@@ -2,14 +2,14 @@ import { ChevronDown } from "lucide-react";
 import { useMessage } from "@/i18n/useMessage";
 import type { PlatformEntry } from "../entry";
 import { costLabel, typeLabel } from "../labels";
-import { monogram } from "../monogram";
 import { OpenToBadge } from "./OpenToBadge";
 import { PlatformDetails } from "./PlatformDetails";
+import { PlatformIcon } from "./PlatformIcon";
 
 interface PlatformRowProps {
   platform: PlatformEntry;
   open: boolean;
-  onToggle: () => void;
+  onOpenChange: (open: boolean) => void;
 }
 
 /**
@@ -20,7 +20,7 @@ interface PlatformRowProps {
 export function PlatformRow({
   platform,
   open,
-  onToggle,
+  onOpenChange,
 }: PlatformRowProps): React.JSX.Element {
   const t = useMessage();
 
@@ -31,16 +31,11 @@ export function PlatformRow({
           id={platform.slug}
           onClick={(event) => {
             event.preventDefault();
-            onToggle();
+            onOpenChange(!open);
           }}
           className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-l-2 border-transparent px-4 py-3 -outline-offset-2 group-open:border-l-highlight group-open:bg-surface-selected hover:not-group-open:bg-surface-raised desk:grid-cols-[auto_minmax(0,1fr)_auto] desk:gap-y-0.5 desk:py-2.5"
         >
-          <span
-            aria-hidden="true"
-            className="flex size-8 items-center justify-center rounded-sm border border-divider bg-surface-raised font-mono text-code-sm font-medium text-content-muted group-open:border-highlight-edge group-open:bg-highlight-tint group-open:text-highlight desk:row-span-2"
-          >
-            {monogram(platform.name)}
-          </span>
+          <PlatformIcon platform={platform} className="desk:row-span-2" />
           <span className="font-semibold desk:hidden">{platform.name}</span>
           <ChevronDown
             aria-hidden="true"
@@ -49,13 +44,16 @@ export function PlatformRow({
           <span className="col-span-3 desk:col-span-1 desk:col-start-3 desk:row-span-2 desk:row-start-1">
             <OpenToBadge openTo={platform.openTo} />
           </span>
-          <span className="col-span-3 text-content-muted desk:col-span-1 desk:col-start-2 desk:row-start-1 desk:text-body-sm">
-            <span className="mr-2 hidden text-body-md font-semibold text-content desk:inline">
+          <span className="col-span-3 text-content-muted desk:col-span-1 desk:col-start-2 desk:row-start-1 desk:flex desk:items-baseline desk:text-body-sm">
+            <span className="mr-2 hidden shrink-0 text-body-md font-semibold text-content desk:inline">
               {platform.name}
             </span>
-            <span lang={platform.contentLang}>{platform.description}</span>
+            {/* One line, so opening the details never moves the rows. */}
+            <span lang={platform.contentLang} className="desk:truncate">
+              {platform.description}
+            </span>
           </span>
-          <span className="col-span-3 text-body-sm text-content-faint desk:col-span-1 desk:col-start-2 desk:row-start-2 desk:text-code-sm">
+          <span className="col-span-3 text-body-sm text-content-faint desk:col-span-1 desk:col-start-2 desk:row-start-2 desk:truncate desk:text-code-sm">
             {t(typeLabel[platform.type])}
             <span aria-hidden="true" className="mx-1.5">
               ·
@@ -65,8 +63,17 @@ export function PlatformRow({
               : t(costLabel[platform.candidateCost])}
           </span>
         </summary>
-        <div className="border-l-2 border-l-highlight bg-surface-selected px-4 pt-1 pb-4 desk:absolute desk:inset-y-0 desk:right-0 desk:w-90 desk:overflow-y-auto desk:border-l desk:border-l-divider desk:bg-surface-panel desk:p-6">
-          <PlatformDetails platform={platform} />
+        <div className="border-l-2 border-l-highlight bg-surface-selected px-4 pt-1 pb-4 desk:absolute desk:inset-y-0 desk:right-0 desk:w-(--details) desk:overflow-y-auto desk:border-l desk:border-l-divider desk:@container desk:bg-surface-panel desk:p-6 xl:desk:p-8">
+          <PlatformDetails
+            platform={platform}
+            onClose={(event) => {
+              // A click must not scroll the list; a key press may.
+              document
+                .getElementById(platform.slug)
+                ?.focus({ preventScroll: event.detail > 0 });
+              onOpenChange(false);
+            }}
+          />
         </div>
       </details>
     </li>

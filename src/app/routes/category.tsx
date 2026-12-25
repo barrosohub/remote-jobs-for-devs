@@ -4,7 +4,8 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from "react-router";
-import { homePaths } from "@/config/paths";
+import { categoriesPaths, homePaths } from "@/config/paths";
+import { site } from "@/config/site";
 import {
   CATEGORIES,
   categoryPaths,
@@ -17,6 +18,7 @@ import { loadPlatforms } from "@/features/platforms/platforms.server";
 import { localeFromPath, messages, type Locale } from "@/i18n/locale";
 import { useMessage } from "@/i18n/useMessage";
 import { pageMeta } from "../seo";
+import { listPageData } from "../structured-data";
 
 export { samePageData as shouldRevalidate } from "../revalidation";
 
@@ -42,16 +44,36 @@ export function loader({ params, request }: LoaderFunctionArgs): CategoryData {
   };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ location, params }) => {
+export const meta: MetaFunction<typeof loader> = ({
+  loaderData,
+  location,
+  params,
+}) => {
   const locale = localeFromPath(location.pathname);
   const category = findCategory(locale, params.slug);
   const text = messages[locale];
-  return pageMeta({
-    locale,
-    paths: categoryPaths(category),
-    title: text["category.meta.title"].replace("{title}", text[category.title]),
-    description: text[category.description],
-  });
+  const paths = categoryPaths(category);
+  const title = text[category.title];
+  const description = text[category.description];
+  return [
+    ...pageMeta({
+      locale,
+      paths,
+      title: text["category.meta.title"].replace("{title}", title),
+      description,
+    }),
+    listPageData({
+      locale,
+      path: paths[locale],
+      title,
+      description,
+      platforms: loaderData?.platforms ?? [],
+      parents: [
+        { name: site.name, path: homePaths[locale] },
+        { name: text["categories.title"], path: categoriesPaths[locale] },
+      ],
+    }),
+  ];
 };
 
 export default function CategoryPage(): React.JSX.Element {

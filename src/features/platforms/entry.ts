@@ -21,9 +21,18 @@ export type OpenTo =
 /** What a page needs to know about a platform, in the language of the page. */
 export interface PlatformEntry extends Pick<
   Platform,
-  "slug" | "name" | "url" | "type" | "focus" | "candidateCost" | "languages"
+  | "slug"
+  | "name"
+  | "url"
+  | "type"
+  | "focus"
+  | "candidateCost"
+  | "languages"
+  | "verifiedAt"
 > {
   description: string;
+  /** Address of its icon, when we have one. */
+  icon?: string;
   /** The language of the description and of a note, not of a quote. */
   contentLang: ContentLang;
   openTo: OpenTo;
@@ -59,7 +68,11 @@ function localizeOpenTo(openTo: Platform["openTo"], lang: ContentLang): OpenTo {
   };
 }
 
-export function toEntry(platform: Platform, locale: Locale): PlatformEntry {
+export function toEntry(
+  platform: Platform,
+  locale: Locale,
+  icon?: string,
+): PlatformEntry {
   const contentLang = locale === "pt" ? "pt" : "en";
   return {
     slug: platform.slug,
@@ -69,9 +82,11 @@ export function toEntry(platform: Platform, locale: Locale): PlatformEntry {
     focus: platform.focus,
     candidateCost: platform.candidateCost,
     languages: platform.languages,
+    verifiedAt: platform.verifiedAt,
     checkedOn: formatDate(platform.verifiedAt, locale),
     description: platform.description[contentLang],
     contentLang,
+    ...(icon && { icon }),
     openTo: localizeOpenTo(platform.openTo, contentLang),
   };
 }

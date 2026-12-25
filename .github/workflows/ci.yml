@@ -122,7 +122,6 @@ jobs:
           VITE_SITE_URL: ${{ vars.SITE_URL }}
           VITE_ALLOW_INDEXING: ${{ vars.ALLOW_INDEXING || 'false' }}
           VITE_APP_RELEASE: ${{ github.sha }}
-          VITE_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
 
       - name: Deploy
         run: pnpm run deploy

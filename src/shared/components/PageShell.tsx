@@ -1,4 +1,5 @@
 import { Code, Menu } from "lucide-react";
+import { FormattedMessage } from "react-intl";
 import { Link, useLocation } from "react-router";
 import { categoriesPaths, homePaths } from "@/config/paths";
 import { site } from "@/config/site";
@@ -98,6 +99,22 @@ export function PageShell({
           <Code aria-hidden="true" className="size-4" />
           {t("footer.source")}
         </a>
+        <p>
+          <FormattedMessage
+            id="footer.donate"
+            values={{
+              link: (chunks) => (
+                <a
+                  key="donate"
+                  href={site.donateUrl}
+                  className="font-medium text-highlight underline underline-offset-3"
+                >
+                  {chunks}
+                </a>
+              ),
+            }}
+          />
+        </p>
         <p>{t("footer.note")}</p>
       </footer>
     </div>

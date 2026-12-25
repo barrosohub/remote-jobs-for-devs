@@ -84,6 +84,10 @@ pnpm dev
 
 The project follows [Stack Blueprint](https://github.com/barrosohub/stack-blueprint).
 
+## Support the project
+
+Did this list help you land the job you wanted? [Consider making a donation](https://github.com/sponsors/barrosohub). It keeps the list free and up to date.
+
 ## License
 
 Code and data are under the [MIT License](LICENSE). The fonts are under the SIL Open Font License: [Inter](public/fonts/inter-LICENSE.txt) and [JetBrains Mono](public/fonts/jetbrains-mono-LICENSE.txt).

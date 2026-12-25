@@ -35,7 +35,7 @@ export function PageShell({
 
   return (
     <div className="flex min-h-dvh flex-col desk:h-dvh">
-      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-6 border-b border-divider bg-surface pr-1 pl-4 desk:pr-4">
+      <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-divider bg-surface pr-1 pl-4 desk:gap-6 desk:pr-4">
         {search !== undefined && (
           <a
             href="#platforms"

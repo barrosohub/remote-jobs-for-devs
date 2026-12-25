@@ -45,6 +45,8 @@ The build writes each page as Markdown too, in an `index.md` next to its `index.
 
 Cloudflare's own [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) needs a paid plan. To check the rule, `curl -H 'Accept: text/markdown' https://remotejobsfor.dev/pt/` must answer in Markdown, and without the header in HTML.
 
+The `Link` header in `public/_headers` also points to the Markdown version, `llms.txt`, and the sitemap. A new kind of page needs its own entry there.
+
 ## What identifies a release
 
 Every page has `<meta name="release">` with the commit it was built from. The deploy job ends by running `scripts/smoke.ts` against `SITE_URL`: it checks the three languages, a category, a redirect, the 404 page, the security headers, and that the release is the new one. If it fails, follow the [rollback runbook](rollback-runbook.md).

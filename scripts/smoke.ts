@@ -45,6 +45,12 @@ async function findProblems(): Promise<string[]> {
     }
   }
 
+  // Programs find the Markdown version of a page through its Link header.
+  const home = await fetch(new URL("/pt/", origin));
+  if (!home.headers.get("link")?.includes("</pt/index.md>")) {
+    problems.push("/pt/ does not link to its Markdown version");
+  }
+
   const missing = await fetch(new URL("/assets/no-such-file.js", origin));
   if (
     missing.status !== 404 ||

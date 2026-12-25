@@ -2,6 +2,7 @@ import { ExternalLink, X } from "lucide-react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { correctionUrl } from "@/config/site";
 import { useMessage } from "@/i18n/useMessage";
+import { track } from "@/shared/analytics";
 import { cn } from "@/shared/utils/cn";
 import type { PlatformEntry } from "../entry";
 import { costLabel, focusLabel, languageLabel, typeLabel } from "../labels";
@@ -88,7 +89,7 @@ function Actions({
   className: string;
 }): React.JSX.Element {
   const t = useMessage();
-  const { name, url } = platform;
+  const { name, slug, url } = platform;
 
   return (
     <div
@@ -101,6 +102,9 @@ function Actions({
         href={url}
         target="_blank"
         rel="noopener"
+        onClick={() => {
+          track("platform_visited", { platform: slug });
+        }}
         className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover desk:min-h-10"
       >
         {t("detail.visit", { name })}

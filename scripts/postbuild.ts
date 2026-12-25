@@ -51,7 +51,9 @@ function contentSecurityPolicy(html: string): string {
       "https://static.cloudflareinsights.com",
     ].join(" "),
     `style-src 'self' ${sha256(css)}`,
-    "connect-src 'self'",
+    ["connect-src 'self'", env.VITE_POSTHOG_TOKEN && env.VITE_POSTHOG_HOST]
+      .filter(Boolean)
+      .join(" "),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

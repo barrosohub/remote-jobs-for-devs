@@ -1,5 +1,6 @@
 import { samplePlatforms } from "@/test/platforms";
 import {
+  addedFilters,
   countActiveFacets,
   countFacetOptions,
   EMPTY_FILTERS,
@@ -52,6 +53,22 @@ describe("toggleFacet", () => {
     expect(countActiveFacets(on)).toBe(1);
     expect(toggleFacet(on, "open", "worldwide")).toEqual(EMPTY_FILTERS);
     expect(toggleFacet(EMPTY_FILTERS, "open", "dev")).toEqual(EMPTY_FILTERS);
+  });
+});
+
+describe("addedFilters", () => {
+  it("names what was turned on and leaves the search text out", () => {
+    const before = toggleFacet(EMPTY_FILTERS, "type", "job-board");
+    const after = {
+      ...toggleFacet(before, "cost", "free"),
+      query: "private words",
+      region: "africa" as const,
+    };
+    expect(addedFilters(before, after)).toEqual([
+      { filter: "region", value: "africa" },
+      { filter: "cost", value: "free" },
+    ]);
+    expect(addedFilters(after, EMPTY_FILTERS)).toEqual([]);
   });
 });
 

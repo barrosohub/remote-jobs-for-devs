@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { track } from "@/shared/analytics";
 import { useHydrated } from "@/shared/hooks/useHydrated";
 import type { PlatformEntry } from "../entry";
 import {
+  addedFilters,
   EMPTY_FILTERS,
   filterPlatforms,
   parseFilters,
@@ -77,6 +79,7 @@ export function usePlatformFilters(
   });
   const select = useCallback((selected: string | null) => {
     latestUpdate.current({ ...latestView.current, selected });
+    if (selected) track("platform_opened", { platform: selected });
   }, []);
 
   return {
@@ -87,6 +90,9 @@ export function usePlatformFilters(
     ready,
     setFilters: (filters) => {
       update({ ...view, filters });
+      for (const added of addedFilters(view.filters, filters)) {
+        track("filter_used", added);
+      }
     },
     select,
   };

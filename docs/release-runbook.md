@@ -6,17 +6,18 @@ The repository owner owns releases. Every merge to `main` that passes CI is depl
 
 The `deploy` job is skipped until `CLOUDFLARE_ACCOUNT_ID` exists.
 
-1. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to one account.
-2. In GitHub, open **Settings > Secrets and variables > Actions** and add:
+1. In GitHub, open **Settings > Actions > General** and allow actions. While they are off, neither CI nor the monthly link check runs.
+2. In Cloudflare, create an API token from the **Edit Cloudflare Workers** template, limited to one account.
+3. In GitHub, open **Settings > Secrets and variables > Actions** and add:
 
    | Kind     | Name                    | Value                                                       |
    | -------- | ----------------------- | ----------------------------------------------------------- |
-   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 1                                       |
+   | Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                       |
    | Variable | `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard                |
    | Variable | `SITE_URL`              | `https://remote-jobs-for-devs.<your subdomain>.workers.dev` |
    | Variable | `CF_ANALYTICS_TOKEN`    | Optional: the Web Analytics site token, a public value      |
 
-3. Merge to `main`, or run the last CI workflow on `main` again.
+4. Merge to `main`, or run the last CI workflow on `main` again.
 
 ## Moving to the final domain
 

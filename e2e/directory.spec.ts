@@ -109,14 +109,13 @@ test("saves the theme picked by hand", async ({ page }) => {
   expect(await scheme()).toBe("dark");
 });
 
-test("opens a category and comes back to the full list", async ({ page }) => {
-  await page.goto("/");
-  const total = await page.locator("main summary").count();
-  await page.getByRole("link", { name: /only for developers/ }).click();
-  await expect(page).toHaveURL(/\/categories\/developers-only\/$/);
-  await expect(page.locator("main summary")).not.toHaveCount(total);
+test("goes from a category to the full list", async ({ page }) => {
+  await page.goto("/categories/developers-only/");
+  const included = await page.locator("main summary").count();
   await page.getByRole("link", { name: "See all platforms" }).click();
-  await expect(page.locator("main summary")).toHaveCount(total);
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("main summary")).not.toHaveCount(included);
+  expect(await page.locator("main summary").count()).toBeGreaterThan(included);
 });
 
 test("lists every platform and its details without JavaScript", async ({

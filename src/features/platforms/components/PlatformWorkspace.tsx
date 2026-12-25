@@ -7,7 +7,6 @@ import { countActiveFacets, EMPTY_FILTERS } from "../filters";
 import type { PlatformFilters } from "../hooks/usePlatformFilters";
 import { ActiveFilters } from "./ActiveFilters";
 import { FacetFilters } from "./FacetFilters";
-import { CategoryLinks } from "./CategoryLinks";
 import { PlatformRow } from "./PlatformRow";
 import { RegionRadios, RegionSelect } from "./RegionFilter";
 import { SearchField } from "./SearchField";
@@ -167,7 +166,6 @@ export function PlatformWorkspace({
         ) : (
           <p className="px-4 py-10 text-content-muted">{t("list.empty")}</p>
         )}
-        <CategoryLinks />
       </section>
     </div>
   );

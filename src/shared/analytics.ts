@@ -5,7 +5,6 @@ interface Events {
   platform_opened: { platform: string };
   platform_visited: { platform: string };
   filter_used: { filter: string; value: string };
-  donate_clicked: Record<string, never>;
 }
 
 /** Only in memory: a reload is a new visit, and nothing is stored. */

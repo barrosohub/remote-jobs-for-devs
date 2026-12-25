@@ -128,10 +128,6 @@ pnpm dev
 
 It is a static site made with React, TypeScript, and Tailwind CSS, served by Cloudflare. The code follows [Stack Blueprint](https://github.com/barrosohub/stack-blueprint), and [DESIGN.md](DESIGN.md) describes the interface.
 
-## Support the project
-
-Did this list help you land the job you wanted? [Consider making a donation](https://github.com/sponsors/barrosohub). Donations are voluntary and support the ongoing development, curation, maintenance, and infrastructure of this project. It remains free and open source, and sponsorship does not influence platform inclusion or ranking.
-
 ## Thanks
 
 Community contributions are always appreciated and acknowledged. Thanks to everyone who suggested platforms, corrected facts, or improved the project:

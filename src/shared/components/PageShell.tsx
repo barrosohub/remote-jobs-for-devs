@@ -11,9 +11,7 @@ import {
   type LocalizedPaths,
 } from "@/i18n/locale";
 import { rememberLocale } from "@/i18n/detection";
-import { LinkedMessage } from "@/i18n/LinkedMessage";
 import { useMessage } from "@/i18n/useMessage";
-import { track } from "@/shared/analytics";
 import { cn } from "@/shared/utils/cn";
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -102,22 +100,6 @@ export function PageShell({
           <Code aria-hidden="true" className="size-4" />
           {t("footer.source")}
         </a>
-        <p>
-          <LinkedMessage
-            id="footer.donate"
-            link={(text) => (
-              <a
-                href={site.donateUrl}
-                onClick={() => {
-                  track("donate_clicked", {});
-                }}
-                className="font-medium text-highlight underline underline-offset-3"
-              >
-                {text}
-              </a>
-            )}
-          />
-        </p>
         <p>{t("footer.note")}</p>
       </footer>
     </div>

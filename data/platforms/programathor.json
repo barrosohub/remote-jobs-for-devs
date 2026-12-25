@@ -1,0 +1,22 @@
+{
+  "name": "ProgramaThor",
+  "url": "https://programathor.com.br/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["BR"],
+    "sourceUrl": "https://programathor.com.br/salario-programador",
+    "evidence": {
+      "quote": "explore as diversas vagas disponíveis no mercado brasileiro de tecnologia",
+      "lang": "pt"
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "free",
+  "languages": ["pt"],
+  "description": {
+    "en": "Jobs only for developers, in Portuguese, with a remote filter.",
+    "pt": "Vagas só para devs, em português, com filtro de trabalho remoto."
+  },
+  "verifiedAt": "2026-12-24"
+}

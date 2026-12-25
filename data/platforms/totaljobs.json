@@ -1,0 +1,23 @@
+{
+  "name": "Totaljobs",
+  "url": "https://www.totaljobs.com/jobs/remote-developer",
+  "type": "job-board",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["GB"],
+    "sourceUrl": "https://www.totaljobs.com/about/about-us/",
+    "evidence": {
+      "quote": "Totaljobs is one of the UK’s leading job search platforms",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "UK job board with remote developer roles.",
+    "pt": "Site de vagas do Reino Unido, com vagas remotas para devs."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

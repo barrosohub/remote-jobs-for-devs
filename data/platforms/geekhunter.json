@@ -1,0 +1,21 @@
+{
+  "name": "GeekHunter",
+  "url": "https://www.geekhunter.com/pt/vagas",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.geekhunter.com/en/candidates/faq",
+    "evidence": {
+      "quote": "What decides whether you can take part is each job, not your country of residence",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en", "pt", "es"],
+  "description": {
+    "en": "Tech jobs with a remote filter and a profile recruiters can see.",
+    "pt": "Vagas de tecnologia com filtro de trabalho remoto e perfil visível a recrutadores."
+  },
+  "verifiedAt": "2026-12-24"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "NoDesk",
+  "url": "https://nodesk.co/remote-jobs/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://nodesk.co/remote-jobs/",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Remote: US', 'Europe', 'UK', 'Canada', 'EMEA' and 'Worldwide'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Remote: US', 'Europe', 'UK', 'Canada', 'EMEA' e 'Worldwide'."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "paid",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs by field and region. Applying requires a subscription.",
+    "pt": "Vagas remotas por área e região. Candidatar-se exige assinatura."
+  },
+  "verifiedAt": "2026-12-24"
+}

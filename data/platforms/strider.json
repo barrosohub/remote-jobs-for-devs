@@ -1,0 +1,22 @@
+{
+  "name": "Strider",
+  "url": "https://www.onstrider.com/jobs",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["latin-america"],
+    "sourceUrl": "https://www.onstrider.com/about/",
+    "evidence": {
+      "quote": "talented candidates in Latin America gain access to exclusive remote job opportunities with top US companies",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Vets tech professionals and matches them with US companies.",
+    "pt": "Avalia profissionais de tecnologia e os conecta a empresas dos EUA."
+  },
+  "verifiedAt": "2026-12-24"
+}

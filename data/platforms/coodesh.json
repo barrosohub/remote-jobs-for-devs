@@ -1,0 +1,22 @@
+{
+  "name": "Coodesh",
+  "url": "https://coodesh.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "regions",
+    "areas": ["latin-america"],
+    "sourceUrl": "https://coodesh.com/en/hiring",
+    "evidence": {
+      "quote": "Hire Verified Engineers in Latin America",
+      "lang": "en"
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en", "pt", "es"],
+  "description": {
+    "en": "Technical assessments and tech jobs, with certificates for candidates.",
+    "pt": "Testes técnicos e vagas de tecnologia, com certificados para candidatos."
+  },
+  "verifiedAt": "2026-12-24"
+}

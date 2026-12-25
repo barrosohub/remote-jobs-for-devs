@@ -1,0 +1,21 @@
+{
+  "name": "JustRemote",
+  "url": "https://justremote.co/remote-developer-jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://justremote.co/list-your-remote-role",
+    "evidence": {
+      "quote": "Restrict your recruitment to specific countries or require specific working day overlaps from your remote workers.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs by field. The openings listed today are all limited to the US.",
+    "pt": "Vagas remotas por área. As vagas anunciadas hoje são todas limitadas aos EUA."
+  },
+  "verifiedAt": "2026-12-24"
+}

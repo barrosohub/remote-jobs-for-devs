@@ -1,0 +1,21 @@
+{
+  "name": "SkipTheDrive",
+  "url": "https://www.skipthedrive.com/job-category/remote-software-development-jobs/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.skipthedrive.com/faq/",
+    "evidence": {
+      "quote": "While some companies might be open to allowing non-U.S. residents to apply, some companies might require candidates to be located within the U.S.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote jobs in many fields, searchable without an account.",
+    "pt": "Vagas remotas de várias áreas, com busca sem cadastro."
+  },
+  "verifiedAt": "2026-12-24"
+}

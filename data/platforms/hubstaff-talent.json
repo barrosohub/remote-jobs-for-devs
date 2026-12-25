@@ -1,0 +1,21 @@
+{
+  "name": "Hubstaff Talent",
+  "url": "https://hubstafftalent.net/search/jobs",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "worldwide",
+    "sourceUrl": "https://hubstafftalent.net/",
+    "evidence": {
+      "quote": "Hubstaff Talent is a 100% free resource for companies looking to find remote talent across the globe.",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Free directory where companies contact freelancers directly.",
+    "pt": "Diretório gratuito em que empresas contatam freelancers diretamente."
+  },
+  "verifiedAt": "2026-12-24"
+}

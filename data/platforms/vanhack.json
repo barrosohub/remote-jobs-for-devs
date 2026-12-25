@@ -1,0 +1,23 @@
+{
+  "name": "VanHack",
+  "url": "https://app.vanhack.com/jobs",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://app.vanhack.com/jobs",
+    "evidence": {
+      "note": {
+        "en": "Listings here show 'Required Candidate location' values such as 'Canada', 'Taiwan' and 'North America, South America, Central America or LATAM'.",
+        "pt": "Os anúncios trazem o campo 'Required Candidate location' com valores como 'Canada', 'Taiwan' e 'North America, South America, Central America or LATAM'."
+      }
+    }
+  },
+  "focus": "tech",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Tech jobs that are remote or include relocation.",
+    "pt": "Vagas de tecnologia remotas ou com mudança de país."
+  },
+  "verifiedAt": "2026-12-24"
+}

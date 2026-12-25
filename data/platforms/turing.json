@@ -1,0 +1,23 @@
+{
+  "name": "Turing",
+  "url": "https://work.turing.com/jobs",
+  "type": "talent-marketplace",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://help.turing.com/articles/7691108404-create-your-account",
+    "evidence": {
+      "note": {
+        "en": "Residents of mainland China cannot apply, says the help page. Each role can narrow it further: one lists nine countries, another only the United States.",
+        "pt": "Quem mora na China continental não pode se candidatar, segundo a página de ajuda. Cada vaga pode restringir mais: uma lista nove países, outra só os EUA."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "unconfirmed",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote AI training and software projects for vetted experts.",
+    "pt": "Projetos remotos de IA e software para especialistas avaliados."
+  },
+  "verifiedAt": "2026-12-24"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "RemoteYeah",
+  "url": "https://remoteyeah.com/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://remoteyeah.com/",
+    "evidence": {
+      "note": {
+        "en": "Listings on this page are marked 'Worldwide', 'Latin America', 'United States', 'India', 'United Kingdom' and 'Spain'.",
+        "pt": "Os anúncios desta página têm etiquetas como 'Worldwide', 'Latin America', 'United States', 'India', 'United Kingdom' e 'Spain'."
+      }
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Remote software engineering jobs, by country and technology.",
+    "pt": "Vagas remotas de engenharia de software, por país e tecnologia."
+  },
+  "verifiedAt": "2026-12-24"
+}

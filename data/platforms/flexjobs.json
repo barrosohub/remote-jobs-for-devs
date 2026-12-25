@@ -1,0 +1,22 @@
+{
+  "name": "FlexJobs",
+  "url": "https://www.flexjobs.com/remote-jobs/web-software-development-programming",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.flexjobs.com/faq",
+    "evidence": {
+      "quote": "Location requirements on remote jobs can vary from employer to employer, as can their flexibility with international hires",
+      "lang": "en"
+    }
+  },
+  "focus": "general",
+  "candidateCost": "paid",
+  "languages": ["en"],
+  "description": {
+    "en": "Hand-screened remote and flexible jobs, behind a subscription.",
+    "pt": "Vagas remotas e flexíveis com triagem manual, só para assinantes."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

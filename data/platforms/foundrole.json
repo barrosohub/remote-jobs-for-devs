@@ -1,0 +1,24 @@
+{
+  "name": "FoundRole",
+  "url": "https://www.foundrole.com/jobs",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.foundrole.com/locations",
+    "evidence": {
+      "note": {
+        "en": "The page 'Jobs by Country — Open Roles Around the World' groups openings by country, so where you can apply depends on each job.",
+        "pt": "A página 'Jobs by Country — Open Roles Around the World' separa as vagas por país, então cada vaga define de onde você pode se candidatar."
+      }
+    }
+  },
+  "focus": "general",
+  "candidateCost": "partial",
+  "languages": ["en"],
+  "description": {
+    "en": "Search engine for jobs collected from employer sites, with alerts.",
+    "pt": "Buscador de vagas coletadas dos sites das empresas, com alertas."
+  },
+  "verifiedAt": "2026-12-24",
+  "manualLinkCheck": true
+}

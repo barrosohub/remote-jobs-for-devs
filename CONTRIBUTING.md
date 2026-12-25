@@ -28,6 +28,8 @@ Being on the list is not a guarantee. Never pay an employer to apply for a job, 
 
 Each platform is one file in `data/platforms`, named after it, such as `gun-io.json`. Copy one that is similar and change it.
 
+Its icon is `data/icons/<same name>.webp`: the favicon the platform publishes, 96 by 96 pixels, on a solid background so it works in both themes. Convert SVG files, never commit them, because an SVG can carry scripts. Without an icon the site shows the initials.
+
 | Field             | What goes in it                                                                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`            | The name the platform uses for itself                                                                                                 |

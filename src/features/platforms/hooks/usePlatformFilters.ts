@@ -14,16 +14,15 @@ const SELECTED_PARAM = "platform";
 
 interface View {
   filters: Filters;
-  /** Undefined until the reader opens or closes a row; null means closed. */
-  selected: string | null | undefined;
+  selected: string | null;
 }
 
-const INITIAL_VIEW: View = { filters: EMPTY_FILTERS, selected: undefined };
+const INITIAL_VIEW: View = { filters: EMPTY_FILTERS, selected: null };
 
 function parseView(params: URLSearchParams): View {
   return {
     filters: parseFilters(params),
-    selected: params.get(SELECTED_PARAM) ?? undefined,
+    selected: params.get(SELECTED_PARAM),
   };
 }
 
@@ -36,7 +35,7 @@ function serializeView(view: View): URLSearchParams {
 export interface PlatformFilters {
   filters: Filters;
   results: PlatformEntry[];
-  /** The open row. The first result opens until the reader chooses. */
+  /** The open row, while the filters keep it in the results. */
   selected: string | null;
   hasFilters: boolean;
   /** False until the page can react to input. */
@@ -60,7 +59,6 @@ export function usePlatformFilters(
   // client render has to ignore it too.
   const view = edited ?? (ready ? parseView(searchParams) : INITIAL_VIEW);
   const results = filterPlatforms(platforms, view.filters);
-  const chosen = results.find(({ slug }) => slug === view.selected);
 
   function update(next: View): void {
     setEdited(next);
@@ -73,8 +71,7 @@ export function usePlatformFilters(
   return {
     filters: view.filters,
     results,
-    selected:
-      view.selected === null ? null : ((chosen ?? results[0])?.slug ?? null),
+    selected: results.find(({ slug }) => slug === view.selected)?.slug ?? null,
     hasFilters: serializeFilters(view.filters).size > 0,
     ready,
     setFilters: (filters) => {

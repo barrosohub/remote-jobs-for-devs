@@ -33,8 +33,35 @@ export function PlatformWorkspace({
     }
   }, []);
 
+  useEffect(() => {
+    if (!selected) return;
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      const { target } = event;
+      // Escape already has a meaning in these fields.
+      if (
+        event.key !== "Escape" ||
+        (target instanceof Element &&
+          target.matches("input[type=search], select"))
+      ) {
+        return;
+      }
+      const summary = document.getElementById(selected);
+      if (summary?.parentElement?.contains(document.activeElement)) {
+        summary.focus();
+      }
+      select(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [selected, select]);
+
   return (
-    <div className="desk:relative desk:grid desk:min-h-0 desk:flex-1 desk:grid-cols-[15rem_minmax(0,1fr)_22.5rem]">
+    // The third column exists only while a row is open. :has() also covers the
+    // page without JavaScript. It takes half of the window, or less when the
+    // list would drop below 26.5rem next to the 15rem of the filters.
+    <div className="desk:relative desk:grid desk:min-h-0 desk:flex-1 desk:grid-cols-[15rem_minmax(0,1fr)] desk:[--details:clamp(22.5rem,100%-41.5rem,50%)] desk:has-[details[open]]:grid-cols-[15rem_minmax(0,1fr)_var(--details)]">
       <fieldset
         // Choices made before the page is interactive would be lost.
         disabled={!ready}
@@ -132,8 +159,8 @@ export function PlatformWorkspace({
                 key={platform.slug}
                 platform={platform}
                 open={platform.slug === selected}
-                onToggle={() => {
-                  select(platform.slug === selected ? null : platform.slug);
+                onOpenChange={(open) => {
+                  select(open ? platform.slug : null);
                 }}
               />
             ))}
@@ -142,11 +169,6 @@ export function PlatformWorkspace({
           <p className="px-4 py-10 text-content-muted">{t("list.empty")}</p>
         )}
       </section>
-
-      {/* An open row covers this column with its details. */}
-      <p className="hidden border-l border-divider bg-surface-panel p-6 text-content-muted desk:block">
-        {results.length > 0 && t("detail.hint")}
-      </p>
     </div>
   );
 }

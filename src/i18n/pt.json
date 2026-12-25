@@ -56,7 +56,7 @@
   "list.all": "{total, plural, one {# plataforma} other {# plataformas}}",
   "list.count": "{shown} de {total, plural, one {# plataforma} other {# plataformas}}",
   "list.empty": "Nenhuma plataforma combina com esses filtros.",
-  "detail.hint": "Escolha uma plataforma para ver os detalhes.",
+  "detail.close": "Fechar detalhes",
   "detail.source": "Fonte: <link>{host}</link>, checado em {date}",
   "detail.noSource": "Não achamos nenhuma página que mostre quem pode se candidatar. Checado em {date}.",
   "detail.languages": "{count, plural, one {Idioma} other {Idiomas}}",

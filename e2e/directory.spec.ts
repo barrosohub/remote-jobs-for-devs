@@ -1,0 +1,97 @@
+import { expect, test } from "./fixtures";
+
+test("filters, shares the view as a link, and clears it", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.locator("main summary");
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(20);
+
+  await page.getByRole("radio", { name: "Asia" }).check();
+  await page.getByRole("checkbox", { name: /^Worldwide/ }).check();
+  await expect(page).toHaveURL(/\?region=asia&open=worldwide$/);
+  await expect(rows).not.toHaveCount(total);
+  const filtered = await rows.count();
+
+  await page.reload();
+  await expect(rows).toHaveCount(filtered);
+  await expect(page.getByRole("radio", { name: "Asia" })).toBeChecked();
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(total);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("reads the evidence of a platform using the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox", { name: "Search platforms" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("gun.io");
+  await expect(page.getByRole("status")).toHaveText(/^1 of/);
+
+  await search.fill("");
+  await page.locator("summary#himalayas").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?platform=himalayas$/);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Himalayas" }),
+  ).toBeVisible();
+  // The details come right after the row, wherever the layout draws them.
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: /^himalayas\.app/ }),
+  ).toBeFocused();
+});
+
+test("keeps the details beside the list while it scrolls", async ({ page }) => {
+  await page.goto("/?platform=working-nomads");
+  await expect(page.locator("summary#working-nomads")).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: /^Visit Working Nomads/ }),
+  ).toBeInViewport();
+});
+
+test("says when nothing matches", async ({ page }) => {
+  await page.goto("/?q=zzzz");
+  await expect(
+    page.getByText("No platform matches these filters."),
+  ).toBeVisible();
+});
+
+test("saves the theme picked by hand", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const scheme = (): Promise<string> =>
+    page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  await page.getByRole("button", { name: /light and dark theme/ }).click();
+  expect(await scheme()).toBe("dark");
+  await page.reload();
+  expect(await scheme()).toBe("dark");
+});
+
+test("opens a category and comes back to the full list", async ({ page }) => {
+  await page.goto("/");
+  const total = await page.locator("main summary").count();
+  await page.getByRole("link", { name: "Categories" }).click();
+  await page.getByRole("link", { name: /only for developers/ }).click();
+  await expect(page).toHaveURL(/\/categories\/developers-only\/$/);
+  await expect(page.locator("main summary")).not.toHaveCount(total);
+  await page.getByRole("link", { name: "See all platforms" }).click();
+  await expect(page.locator("main summary")).toHaveCount(total);
+});
+
+test("lists every platform and its details without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect(await page.locator("main summary").count()).toBeGreaterThan(20);
+  await page.locator("summary#himalayas").click();
+  await expect(
+    page.getByRole("link", { name: /^Visit Himalayas/ }),
+  ).toBeVisible();
+  await context.close();
+});

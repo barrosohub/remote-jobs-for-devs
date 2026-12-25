@@ -56,7 +56,7 @@
   "list.all": "{total, plural, one {# platform} other {# platforms}}",
   "list.count": "{shown} of {total, plural, one {# platform} other {# platforms}}",
   "list.empty": "No platform matches these filters.",
-  "detail.hint": "Choose a platform to see its details.",
+  "detail.close": "Close details",
   "detail.source": "Source: <link>{host}</link>, checked on {date}",
   "detail.noSource": "We found no page that shows who can apply. Checked on {date}.",
   "detail.languages": "{count, plural, one {Language} other {Languages}}",

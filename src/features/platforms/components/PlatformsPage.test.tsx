@@ -90,7 +90,7 @@ describe("PlatformsPage", () => {
 
   it("opens one row at a time and lets the reader close it", async () => {
     const user = userEvent.setup();
-    const router = renderPage();
+    const router = renderPage("/?platform=alfa");
     expect(row("Alfa")).toHaveAttribute("open");
 
     await user.click(within(row("Charlie")).getByText("CH"));
@@ -101,10 +101,41 @@ describe("PlatformsPage", () => {
     await user.click(within(row("Charlie")).getByText("CH"));
     expect(row("Charlie")).not.toHaveAttribute("open");
     expect(row("Alfa")).not.toHaveAttribute("open");
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("starts with every row closed", () => {
+    renderPage();
+    for (const name of ["Alfa", "Bravo", "Charlie"]) {
+      expect(row(name)).not.toHaveAttribute("open");
+    }
+  });
+
+  it("closes with the button and gives the focus back to the row", async () => {
+    const user = userEvent.setup();
+    renderPage("/?platform=bravo");
+    await user.click(
+      within(row("Bravo")).getByRole("button", { name: "Close details" }),
+    );
+    expect(row("Bravo")).not.toHaveAttribute("open");
+    expect(document.activeElement).toHaveAttribute("id", "bravo");
+  });
+
+  it("closes with Escape, except while the reader is searching", async () => {
+    const user = userEvent.setup();
+    renderPage("/?platform=bravo");
+    await user.click(searchbox());
+    await user.keyboard("{Escape}");
+    expect(row("Bravo")).toHaveAttribute("open");
+
+    await user.click(screen.getByRole("radio", { name: "All regions" }));
+    await user.keyboard("{Escape}");
+    expect(row("Bravo")).not.toHaveAttribute("open");
+    expect(screen.getByRole("radio", { name: "All regions" })).toHaveFocus();
   });
 
   it("shows the evidence, and says so when there is none", () => {
-    renderPage();
+    renderPage("/?platform=alfa");
     const alfa = within(row("Alfa"));
     expect(alfa.getByText("Open to people from any country.")).toHaveAttribute(
       "lang",

@@ -4,6 +4,8 @@ import { expect, test } from "./fixtures";
 
 const PAGES = [
   ["/", "light"],
+  ["/?platform=gun-io", "light"],
+  ["/pt/?platform=flexjobs", "dark"],
   ["/", "dark"],
   ["/pt/?region=europe&open=varies", "light"],
   ["/es/?q=zzzz", "dark"],

@@ -179,8 +179,9 @@ field is 16 on phones, so the browser does not zoom in.
 ## Layout
 
 - From 64rem wide and 36rem tall, the page fills the window: header, a one-line
-  introduction, three columns, footer. Filters are 15rem, details 22.5rem, and the
-  list takes the rest. Each column scrolls alone.
+  introduction, columns, footer. Filters are 15rem and the list takes the rest.
+  Opening a row adds a third column for its details: half of the window, or less
+  when the list would drop below 26.5rem. Each column scrolls alone.
 - Below that, everything is one column. Search and region stay at the top while
   the list scrolls, the other filters open from a button, and details open inside
   the row.
@@ -200,10 +201,13 @@ None beyond colour transitions on hover. Filtering and selection are instant.
 
 ## Components
 
-- **Platform row:** a native disclosure. Monogram, name, description, type, cost,
+- **Platform row:** a native disclosure. Icon, name, description, type, cost,
   and the badge. Opening one closes the others.
-- **Details:** the evidence first, as a quote when the platform wrote it, then its
-  source and date, the facts, and the button to the platform.
+  Its description stays on one line on wide screens, so rows never move.
+- **Details:** closed until the reader picks a row. On wide screens: name,
+  description, the button to the platform, the evidence with its source and date,
+  then the facts in two or four columns. The close button, Escape, or the row itself
+  closes them. On small screens the evidence comes first and the button last.
 - **Filter option:** a native checkbox with the number of results it would leave.
 - **Search field:** Ctrl K, or Command K, moves the focus to it. Single-key
   shortcuts are out because they clash with speech input (WCAG 2.1.4).
@@ -213,7 +217,10 @@ None beyond colour transitions on hover. Filtering and selection are instant.
 - Do keep violet for selection, active controls, "Worldwide", and the main button.
 - Do show the source next to every confirmed answer.
 - Do keep normal text at WCAG AA or better in both themes.
-- Don't add logos of the listed platforms; use the monogram.
+- Do show each platform's own icon next to its name, served from this site, and
+  its initials when there is none.
+- Don't draw platform logos anywhere else, or in a way that suggests a
+  partnership.
 - Don't say who can apply with colour alone.
 - Don't add cards, gradients, or entry animations.
 - Don't hand-edit `src/app/design-tokens.css`; run `pnpm design:tokens`.

@@ -43,8 +43,41 @@ test("reads the evidence of a platform using the keyboard", async ({
   // The details come right after the row, wherever the layout draws them.
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("link", { name: /^himalayas\.app/ }),
+    page.getByRole("button", { name: "Close details" }),
   ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: /^Visit Himalayas/ }),
+  ).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("summary#himalayas")).toBeFocused();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("gives the details half of the window, and only while open", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/");
+  const list = page.getByRole("region", { name: "Platforms" });
+  const row = page.locator("summary#gun-io");
+  await expect(page.getByRole("searchbox")).toBeEnabled();
+  const width = async (): Promise<number> =>
+    (await list.boundingBox())?.width ?? 0;
+  const top = async (): Promise<number> => (await row.boundingBox())?.y ?? 0;
+  const [widthBefore, topBefore] = [await width(), await top()];
+
+  await row.click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Gun.io" }),
+  ).toBeVisible();
+  expect(widthBefore - (await width())).toBeCloseTo(800, 0);
+  // Opening the details never moves the row that was clicked.
+  expect(await top()).toBeCloseTo(topBefore, 0);
+
+  await page.getByRole("button", { name: "Close details" }).click();
+  await expect.poll(width).toBeCloseTo(widthBefore, 0);
 });
 
 test("keeps the details beside the list while it scrolls", async ({ page }) => {

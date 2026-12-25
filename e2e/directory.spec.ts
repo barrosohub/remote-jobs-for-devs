@@ -24,6 +24,9 @@ test("filters, shares the view as a link, and clears it", async ({ page }) => {
 test("reads the evidence of a platform using the keyboard", async ({
   page,
 }) => {
+  // Tall enough for the details to fit. When they scroll, Firefox stops on the
+  // panel first, so the keyboard can scroll it.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "Search platforms" });
   // The shortcut works once the page is interactive.

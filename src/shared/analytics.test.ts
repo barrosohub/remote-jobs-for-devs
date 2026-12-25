@@ -3,7 +3,7 @@ import { track } from "./analytics";
 
 const env = vi.hoisted(() => ({
   VITE_POSTHOG_TOKEN: "",
-  VITE_POSTHOG_HOST: "https://eu.i.posthog.com",
+  VITE_POSTHOG_HOST: "https://us.i.posthog.com",
 }));
 vi.mock("@/config/env", () => ({ env }));
 
@@ -25,7 +25,7 @@ describe("track", () => {
     env.VITE_POSTHOG_TOKEN = "phc_test";
     track("platform_visited", { platform: "gun-io" });
     const [url, init] = send.mock.calls[0] as unknown as [URL, RequestInit];
-    expect(url.href).toBe("https://eu.i.posthog.com/i/v0/e/");
+    expect(url.href).toBe("https://us.i.posthog.com/i/v0/e/");
     expect(init.credentials).toBe("omit");
     expect(JSON.parse(init.body as string)).toMatchObject({
       api_key: "phc_test",

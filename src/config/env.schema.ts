@@ -16,7 +16,7 @@ const publicEnvSchema = z.object({
     .string()
     .regex(/^(phc_\w+)?$/, "Use the project token, never a personal key")
     .default(""),
-  VITE_POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
+  VITE_POSTHOG_HOST: z.url().default("https://us.i.posthog.com"),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

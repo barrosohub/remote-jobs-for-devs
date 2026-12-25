@@ -16,6 +16,8 @@ A platform qualifies when it:
 
 Platforms that only serve one country or region are welcome. If you work for the platform, say so in the issue.
 
+Donations and sponsorship never affect whether a platform is listed, where it appears, or how it is described.
+
 Being on the list is not a guarantee. Never pay an employer to apply for a job, and check a platform yourself before you give it your resume or your money.
 
 ## For maintainers

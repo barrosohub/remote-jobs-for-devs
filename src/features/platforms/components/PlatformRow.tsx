@@ -42,7 +42,9 @@ function Row({
   const t = useMessage();
 
   return (
-    <li className="border-b border-divider">
+    // Closed rows off the screen are not drawn until they are near it. An open
+    // one is left out: its panel has to be placed against the workspace.
+    <li className="border-b border-divider [contain-intrinsic-block-size:auto_10.4rem] not-has-[[open]]:[content-visibility:auto] desk:[contain-intrinsic-block-size:auto_3.8rem]">
       <details name="platform" open={open} className="group">
         <summary
           id={platform.slug}

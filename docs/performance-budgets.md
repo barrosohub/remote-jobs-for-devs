@@ -28,6 +28,7 @@ Cloudflare Web Analytics reports the three once the site has traffic. Until then
 - Pages are built ahead of time and served from Cloudflare's cache, close to the reader. Files with a hash in the name are kept by the browser for a year. The page itself is always checked again, so a release shows up at once.
 - The styles are inside the page, so the first paint takes one round trip less.
 - Each row of the list becomes interactive on its own (`PlatformRow.tsx`). A change that renders every row again undoes this.
+- Closed rows off the screen are not drawn until the reader gets near them.
 - Links inside the site load the next page when the pointer rests on them.
 
 ## Raising a limit

@@ -36,7 +36,7 @@ export const meta: MetaFunction<typeof loader> = ({ location }) => {
     locale,
     paths: categoriesPaths,
     title: text["categories.meta.title"],
-    description: text["categories.description"],
+    description: text["categories.meta.description"],
   });
 };
 

@@ -65,17 +65,22 @@ for (const page of pages) {
   await writeFile(file, secured);
 }
 
-const urls = pages
-  .filter((page) => page.endsWith("index.html"))
-  .map(
-    (page) => new URL(page.slice(0, -"index.html".length), env.VITE_SITE_URL),
-  );
+const entries: string[] = [];
+for (const page of pages.filter((path) => path.endsWith("index.html"))) {
+  const path = page.slice(0, -"index.html".length);
+  const url = new URL(path, env.VITE_SITE_URL).href;
+  // Only the list pages carry the day their data was checked.
+  const html = await readFile(join(outDir, page), "utf8");
+  const [, day] = /"dateModified":"(\d{4}-\d{2}-\d{2})"/.exec(html) ?? [];
+  const lastmod = day ? `<lastmod>${day}</lastmod>` : "";
+  entries.push(`  <url><loc>${url}</loc>${lastmod}</url>`);
+}
 await writeFile(
   join(outDir, "sitemap.xml"),
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map((url) => `  <url><loc>${url.href}</loc></url>`),
+    ...entries,
     "</urlset>",
     "",
   ].join("\n"),

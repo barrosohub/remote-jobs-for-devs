@@ -26,7 +26,9 @@ Until then the pages carry `noindex`, so search engines do not learn the tempora
 1. Add the domain to the Worker in Cloudflare, under **Settings > Domains & Routes**.
 2. Change the `SITE_URL` variable to the new address, without a slash at the end, and add `ALLOW_INDEXING` with the value `true`.
 3. Run the last CI workflow on `main` again.
-4. Add the domain to Google Search Console and submit `/sitemap.xml`.
+4. Add the domain to Google Search Console and to Bing Webmaster Tools, and submit `/sitemap.xml` to both. Other search engines and AI assistants use the Bing index.
+5. Check the home page and one category in the [Rich Results Test](https://search.google.com/test/rich-results).
+6. Put the address in the **Website** field of the GitHub repository and at the top of the README. Developers already link to the repository, so this is the first link the site gets.
 
 ## What identifies a release
 

@@ -21,7 +21,14 @@ export type OpenTo =
 /** What a page needs to know about a platform, in the language of the page. */
 export interface PlatformEntry extends Pick<
   Platform,
-  "slug" | "name" | "url" | "type" | "focus" | "candidateCost" | "languages"
+  | "slug"
+  | "name"
+  | "url"
+  | "type"
+  | "focus"
+  | "candidateCost"
+  | "languages"
+  | "verifiedAt"
 > {
   description: string;
   /** The language of the description and of a note, not of a quote. */
@@ -69,6 +76,7 @@ export function toEntry(platform: Platform, locale: Locale): PlatformEntry {
     focus: platform.focus,
     candidateCost: platform.candidateCost,
     languages: platform.languages,
+    verifiedAt: platform.verifiedAt,
     checkedOn: formatDate(platform.verifiedAt, locale),
     description: platform.description[contentLang],
     contentLang,

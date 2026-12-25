@@ -9,6 +9,7 @@ import { loadPlatforms } from "@/features/platforms/platforms.server";
 import { localeFromPath, messages, type Locale } from "@/i18n/locale";
 import { useMessage } from "@/i18n/useMessage";
 import { pageMeta } from "../seo";
+import { listPageData } from "../structured-data";
 
 export { samePageData as shouldRevalidate } from "../revalidation";
 
@@ -23,15 +24,21 @@ export function loader({ request }: LoaderFunctionArgs): HomeData {
   return { locale, platforms: loadPlatforms(locale) };
 }
 
-export const meta: MetaFunction<typeof loader> = ({ location }) => {
+export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
   const locale = localeFromPath(location.pathname);
   const text = messages[locale];
-  return pageMeta({
-    locale,
-    paths: homePaths,
-    title: text["home.meta.title"],
-    description: text["home.meta.description"],
-  });
+  const title = text["home.meta.title"];
+  const description = text["home.meta.description"];
+  return [
+    ...pageMeta({ locale, paths: homePaths, title, description }),
+    listPageData({
+      locale,
+      path: homePaths[locale],
+      title: text["home.headline"],
+      description,
+      platforms: loaderData?.platforms ?? [],
+    }),
+  ];
 };
 
 export default function Home(): React.JSX.Element {

@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.local
+node_modules/
+.react-router/
+.wrangler/
+dist/
+coverage/
+playwright-report/
+test-results/

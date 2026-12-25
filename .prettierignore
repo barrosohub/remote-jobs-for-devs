@@ -1,0 +1,7 @@
+dist/
+.react-router/
+pnpm-lock.yaml
+playwright-report/
+test-results/
+src/app/design-tokens.css
+public/fonts/

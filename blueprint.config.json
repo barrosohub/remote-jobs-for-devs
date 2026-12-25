@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/barrosohub/stack-blueprint/main/schemas/consumer-config.schema.json",
+  "blueprint_version": "4.1.0",
+  "profiles": [
+    "browser-app",
+    "cloudflare-worker-app",
+    "production-service",
+    "design-system"
+  ],
+  "decisions": [
+    {
+      "id": "design.cli",
+      "reason": "stack.yaml in Blueprint 4.1.0 pins @google/design.md 0.5.0, which is what we use. The design-system profile still accepts only 0.4.0. Remove this entry when the profile is updated.",
+      "owner": "barrosohub",
+      "decided": "2026-12-25"
+    },
+    {
+      "id": "cf.vite-plugin",
+      "reason": "The site is prerendered files with no Worker code, so there is no Worker runtime to emulate in Vite. Wrangler serves the build for previews and browser tests.",
+      "owner": "barrosohub",
+      "decided": "2026-12-25"
+    }
+  ],
+  "waivers": []
+}

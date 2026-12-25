@@ -28,7 +28,7 @@ Cloudflare Web Analytics reports the three once the site has traffic. Until then
 - The styles are inside the page, so the first paint takes one round trip less.
 - Each row of the list becomes interactive on its own (`PlatformRow.tsx`). A change that renders every row again undoes this.
 - The details of a closed row stay plain HTML until the row opens. React does no work for them when the page loads.
-- There is no message library. [`src/i18n/format.ts`](../src/i18n/format.ts) covers the few features the texts use, and its tests compare it with the rules built into JavaScript. Starting react-intl took a phone longer than making the whole list interactive.
+- There is no message library. [`src/i18n/format.ts`](../src/i18n/format.ts) covers the few features the texts use, and its tests compare it with the rules built into JavaScript.
 - `cn()` only joins class names. Two classes for the same property must not meet.
 - Closed rows off the screen are not drawn until the reader gets near them.
 - Links inside the site load the next page when the pointer rests on them.

@@ -1,5 +1,6 @@
 import { CircleHelp, Globe, Info, MapPin } from "lucide-react";
-import { useIntl } from "react-intl";
+import { formatList } from "@/i18n/format";
+import { useLocale } from "@/i18n/LocaleContext";
 import { useMessage } from "@/i18n/useMessage";
 import { cn } from "@/shared/utils/cn";
 import type { OpenTo, Scope } from "../entry";
@@ -30,13 +31,13 @@ export function OpenToBadge({
   full = false,
 }: OpenToBadgeProps): React.JSX.Element {
   const t = useMessage();
-  const intl = useIntl();
+  const locale = useLocale();
   const Icon = ICONS[openTo.scope];
 
   function label(): string {
     if (openTo.scope === "regions") {
       const areas = openTo.areas.map((area) => t(areaLabel[area]));
-      return t("open.only", { areas: intl.formatList(areas) });
+      return t("open.only", { areas: formatList(areas, locale) });
     }
     if (full && openTo.scope === "worldwide") return t("open.worldwide.full");
     return t(scopeLabel[openTo.scope]);

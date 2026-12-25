@@ -1,4 +1,3 @@
-import { IntlProvider } from "react-intl";
 import {
   Links,
   Meta,
@@ -11,6 +10,7 @@ import {
 import { env } from "@/config/env";
 import { detectLocaleScript } from "@/i18n/detection";
 import { languageTag, localeFromPath, messages } from "@/i18n/locale";
+import { LocaleContext } from "@/i18n/LocaleContext";
 import { THEME_STORAGE_KEY } from "@/shared/components/ThemeToggle";
 import "./app.css";
 
@@ -54,13 +54,7 @@ export function Layout({
         <Links />
       </head>
       <body>
-        <IntlProvider
-          locale={languageTag[locale]}
-          defaultLocale="en-US"
-          messages={messages[locale]}
-        >
-          {children}
-        </IntlProvider>
+        <LocaleContext value={locale}>{children}</LocaleContext>
         <ScrollRestoration />
         <Scripts />
       </body>

@@ -1,6 +1,8 @@
 import { ExternalLink, X } from "lucide-react";
-import { FormattedMessage, useIntl } from "react-intl";
 import { correctionUrl } from "@/config/site";
+import { formatList } from "@/i18n/format";
+import { LinkedMessage } from "@/i18n/LinkedMessage";
+import { useLocale } from "@/i18n/LocaleContext";
 import { useMessage } from "@/i18n/useMessage";
 import { track } from "@/shared/analytics";
 import { cn } from "@/shared/utils/cn";
@@ -19,7 +21,7 @@ export function PlatformDetails({
   onClose,
 }: PlatformDetailsProps): React.JSX.Element {
   const t = useMessage();
-  const intl = useIntl();
+  const locale = useLocale();
   const { contentLang, description, languages, name, openTo } = platform;
   const facts = [
     [t("facet.type"), t(typeLabel[platform.type])],
@@ -27,12 +29,15 @@ export function PlatformDetails({
     [t("facet.cost"), t(costLabel[platform.candidateCost])],
     [
       t("detail.languages", { count: languages.length }),
-      intl.formatList(languages.map((language) => t(languageLabel[language]))),
+      formatList(
+        languages.map((language) => t(languageLabel[language])),
+        locale,
+      ),
     ],
   ];
 
   return (
-    <>
+    <div>
       <div className="desk:flex desk:items-center desk:gap-3.5">
         <PlatformIcon
           platform={platform}
@@ -76,7 +81,7 @@ export function PlatformDetails({
         ))}
       </dl>
       <Actions platform={platform} className="mt-5 desk:hidden" />
-    </>
+    </div>
   );
 }
 
@@ -156,24 +161,23 @@ function Evidence({
         )}
       </div>
       <p className="mt-2 font-mono text-code-sm text-content-muted">
-        <FormattedMessage
+        <LinkedMessage
           id="detail.source"
           values={{
             host: new URL(sourceUrl).hostname.replace(/^www\./, ""),
             date: checkedOn,
-            link: (chunks) => (
-              <a
-                key="source"
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener"
-                className="py-1.5 underline underline-offset-3 hover:text-content"
-              >
-                {chunks}
-                <span className="sr-only"> {t("detail.newTab")}</span>
-              </a>
-            ),
           }}
+          link={(host) => (
+            <a
+              href={sourceUrl}
+              target="_blank"
+              rel="noopener"
+              className="py-1.5 underline underline-offset-3 hover:text-content"
+            >
+              {host}
+              <span className="sr-only"> {t("detail.newTab")}</span>
+            </a>
+          )}
         />
       </p>
     </>

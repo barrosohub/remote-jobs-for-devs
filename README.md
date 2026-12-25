@@ -128,12 +128,6 @@ pnpm dev
 
 It is a static site made with React, TypeScript, and Tailwind CSS, served by Cloudflare. The code follows [Stack Blueprint](https://github.com/barrosohub/stack-blueprint), and [DESIGN.md](DESIGN.md) describes the interface.
 
-## Thanks
-
-Community contributions are always appreciated and acknowledged. Thanks to everyone who suggested platforms, corrected facts, or improved the project:
-
-[walshhub](https://github.com/walshhub), [FcoMarcosMAbreu](https://github.com/FcoMarcosMAbreu), [p-gacon](https://github.com/p-gacon), [MelkorNemesis](https://github.com/MelkorNemesis), [FoundRoleApp](https://github.com/FoundRoleApp), [joaopaulolndev](https://github.com/joaopaulolndev), [lurndatascience](https://github.com/lurndatascience), [sheepdontmoo](https://github.com/sheepdontmoo), and [nycreatis](https://github.com/nycreatis).
-
 ## License
 
 Code and data are under the [MIT License](LICENSE). The fonts are under the SIL Open Font License: [Inter](public/fonts/inter-LICENSE.txt) and [JetBrains Mono](public/fonts/jetbrains-mono-LICENSE.txt).

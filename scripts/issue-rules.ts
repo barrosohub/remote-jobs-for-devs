@@ -276,6 +276,11 @@ function days(from: string, to: string): number {
   return (Date.parse(to) - Date.parse(from)) / DAY_MS;
 }
 
+/** The minimum age of an account and of a domain. */
+export function isOldEnough(since: string, now: string): boolean {
+  return days(since, now) > MINIMUM_AGE_DAYS;
+}
+
 export function reviewIssue(
   issue: Issue,
   { author, domainSince, earlier, listedHosts }: Facts,
@@ -324,7 +329,7 @@ export function reviewIssue(
     );
   }
 
-  if (days(author.createdAt, issue.createdAt) <= MINIMUM_AGE_DAYS) {
+  if (!isOldEnough(author.createdAt, issue.createdAt)) {
     return close("invalid", [
       {
         label: LABEL.newAccount,
@@ -376,7 +381,7 @@ export function reviewIssue(
       reason,
     }),
   );
-  if (domainSince && days(domainSince, issue.createdAt) <= MINIMUM_AGE_DAYS) {
+  if (domainSince && !isOldEnough(domainSince, issue.createdAt)) {
     problems.push({
       label: LABEL.newDomain,
       reason: `The domain was registered on ${domainSince.slice(0, 10)}. It must be more than one year old, without exceptions.`,

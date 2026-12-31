@@ -6,6 +6,7 @@ import {
   hostOf,
   labelChanges,
   LABEL,
+  MASS_POSTS,
   reviewIssue,
   suggestedSite,
   type Author,
@@ -83,12 +84,11 @@ async function searchPosts(author: string, days: number, term = "") {
     }).catch(() => undefined);
     if (!response) return undefined;
     if (response.ok) {
-      const result = (await response.json()) as {
+      return (await response.json()) as {
         total_count: number;
         incomplete_results: boolean;
         items: { repository_url: string }[];
       };
-      return result.incomplete_results ? undefined : result;
     }
     console.warn(`Search for ${author}: HTTP ${response.status}`);
     // The public limit is counted per minute. GitHub also hides some accounts
@@ -100,13 +100,6 @@ async function searchPosts(author: string, days: number, term = "") {
 }
 
 async function readAuthor(issue: Issue): Promise<Author> {
-  if (issue.bot) {
-    return {
-      createdAt: issue.createdAt,
-      postsThisWeek: undefined,
-      repositoriesWithSite: undefined,
-    };
-  }
   const site = suggestedSite(issue);
   const [user, week, ...matches] = await Promise.all([
     github<{ created_at: string }>(`/users/${issue.author}`),
@@ -115,16 +108,24 @@ async function readAuthor(issue: Issue): Promise<Author> {
       searchPosts(issue.author, 90, `"${name}"`),
     ),
   ]);
-  const found = matches.filter((match) => match !== undefined);
   const repositories = new Set(
-    found.flatMap(({ items }) => items.map((item) => item.repository_url)),
+    matches.flatMap((match) =>
+      (match?.items ?? []).map((item) => item.repository_url),
+    ),
   );
+  // What a partial search found is proof. What it did not find is not.
+  const complete = matches.every(
+    (match) => match?.incomplete_results === false,
+  );
+  const posts = week?.total_count ?? 0;
   return {
     createdAt: user.created_at,
-    postsThisWeek: week?.total_count,
+    postsThisWeek:
+      week?.incomplete_results === false || posts >= MASS_POSTS
+        ? posts
+        : undefined,
     repositoriesWithSite:
-      repositories.size > 0 ||
-      (matches.length > 0 && found.length === matches.length)
+      repositories.size > 0 || (matches.length > 0 && complete)
         ? repositories.size
         : undefined,
   };
@@ -137,7 +138,6 @@ function toIssue(issue: ApiIssue): Issue {
     title: issue.title,
     body: issue.body ?? "",
     author: issue.user.login,
-    bot: issue.user.type === "Bot",
     createdAt: issue.created_at,
     labels: issue.labels.map((label) => label.name),
   };
@@ -184,10 +184,9 @@ async function act(verdict: Verdict): Promise<void> {
   if (verdict.outcome === "ok") return;
   const alreadyClosed =
     current.state === "closed" &&
-    (labels.includes(verdict.outcome) ||
-      verdict.labels.some(
-        (name) => name.startsWith("closed:") && labels.includes(name),
-      ));
+    verdict.labels.some(
+      (name) => name.startsWith("closed:") && labels.includes(name),
+    );
   if (!alreadyClosed && !current.locked) {
     await github(`${path}/comments`, "POST", { body: comment(verdict) });
   }
@@ -214,7 +213,7 @@ const listedHosts = globSync("data/platforms/*.json", {
 const current = await github<ApiIssue>(`/repos/${REPOSITORY}/issues/${number}`);
 const skip =
   current.pull_request !== undefined ||
-  current.user.login === "github-actions[bot]" ||
+  current.user.type === "Bot" ||
   TRUSTED.has(current.author_association) ||
   (!dryRun && decided(current)) ||
   (!force && (current.state !== "open" || number <= LAST_BEFORE_POLICY));
@@ -237,7 +236,7 @@ if (skip) {
   const host = suggestedSite(issue)?.host;
   const [author, domainSince] = await Promise.all([
     readAuthor(issue),
-    host && !issue.bot ? registrationDate(host) : undefined,
+    host ? registrationDate(host) : undefined,
   ]);
   const verdict = reviewIssue(issue, {
     author,

@@ -54,22 +54,20 @@ A suggestion guarantees neither a place on the list nor an answer. The maintaine
 
 [`issues.yml`](.github/workflows/issues.yml) runs [`check-issue.ts`](scripts/check-issue.ts), and the limits are in [`issue-rules.ts`](scripts/issue-rules.ts). It never blocks an account.
 
-Issue labels fall into four groups. A maintainer makes the final decision.
+Every label belongs to one group, so an issue shows what it is, what happened to it, and why:
 
-| Group       | Labels                                                                            | Who adds it  |
-| ----------- | --------------------------------------------------------------------------------- | ------------ |
-| `type:`     | `platform`, `correction`, `site`, `links`                                         | The workflow |
-| `closed:`   | `spam`, `duplicate`, `incomplete`, `new account`, `new domain`, `too soon`, `bot` | The workflow |
-| `check:`    | `author`, `domain`                                                                | The workflow |
-| `decision:` | `accepted`, `refused`                                                             | A person     |
+| Group       | Labels                                                                     | Who adds it  |
+| ----------- | -------------------------------------------------------------------------- | ------------ |
+| `type:`     | `platform`, `correction`, `site`, `links`                                  | The workflow |
+| `closed:`   | `spam`, `duplicate`, `incomplete`, `new account`, `new domain`, `too soon` | The workflow |
+| `check:`    | `author`, `domain`                                                         | The workflow |
+| `decision:` | `accepted`, `refused`                                                      | A person     |
 
-- `check: author` means an account that posted the platform elsewhere, or that GitHub does not let anyone search. `check: domain` means the registry did not give a date. Look it up before you add the platform.
-- Add a `decision:` label when you close an issue that you reviewed. A refused platform is then closed as a duplicate if anyone sends it again.
-- A recheck replaces obsolete workflow labels and leaves other labels alone. A `decision:` label prevents automatic changes. GitHub Actions reports and trusted contributors are exempt.
-- A campaign can grow after submission. Before adding a platform, run **Issues** with its number. The preview is on by default and makes no changes. Turn it off only to apply the result. Automatic checks skip issues through #41, which predate the policy.
-- The spam rule triggers when the author mentions the platform in at least three other repositories in 90 days or opens at least 100 issues and pull requests in other people’s repositories in a week. Check context before blocking anyone. The workflow cannot verify employment, the age of each opening or whether all three companies are distinct.
-- To overrule the workflow, unlock the issue if needed, remove the `closed:` label, and reopen it.
-- On pushes to `main` that change the rules or workflow, [the label sync](scripts/sync-issue-labels.ts) creates missing labels. It preserves existing colors and descriptions.
+- `check: author` means an account that posted the platform elsewhere, or that GitHub did not search completely. `check: domain` means the registry did not give a date: look it up before you add the platform.
+- Add a `decision:` label when you close an issue that you reviewed. The workflow never changes an issue that has one, and a refused platform is closed as a duplicate if anyone sends it again.
+- Before you add a platform, run the workflow again by hand with the number of the issue, because a campaign can grow later. It only shows the result, unless you turn off the preview.
+- To overrule the workflow, unlock the issue if needed, replace the `closed:` label with a `decision:` label, and reopen it.
+- The workflow cannot tell who works for a platform, when an opening was posted, or if the three companies are different. Check that yourself.
 - To block or report an account, open its GitHub profile and choose **Block or report**.
 
 ### Exceptions to the rules

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { DECLARATIONS, FIELD } from "./issue-rules.ts";
 
 const original = process.argv;
 const example = {
@@ -9,8 +10,26 @@ const example = {
   created_at: "2026-12-31T00:00:00Z",
   author_association: "NONE",
   user: { login: "example", type: "User" },
-  labels: [{ name: "invalid" }, { name: "help wanted" }],
+  labels: [{ name: "closed: incomplete" }, { name: "help wanted" }],
 };
+
+function suggestion(site: string): string {
+  const answers = {
+    [FIELD.name]: "New Example",
+    [FIELD.url]: site,
+    [FIELD.openings]: `${site}/1\n${site}/2\n${site}/3`,
+    [FIELD.scope]: "It depends on each job",
+    [FIELD.source]: `${site}/faq`,
+    [FIELD.cost]: "Nothing",
+    [FIELD.privacy]: `${site}/privacy`,
+    [FIELD.contact]: "hello@new.example",
+    [FIELD.reason]: "A colleague found a job there, and the filters are good.",
+    [FIELD.declaration]: DECLARATIONS.map((line) => `- [x] ${line}`).join("\n"),
+  };
+  return Object.entries(answers)
+    .map(([label, value]) => `### ${label}\n\n${value}`)
+    .join("\n\n");
+}
 
 afterEach(() => {
   process.argv = original;
@@ -20,11 +39,15 @@ afterEach(() => {
   vi.resetModules();
 });
 
+/** Runs the script on a fake GitHub and returns what it tried to change. */
 async function check(
   overrides = {},
-  dryRun = false,
-  campaign = true,
-  edit = {},
+  {
+    dryRun = false,
+    repositories = ["a", "b", "c"],
+    incomplete = false,
+    edit = {},
+  } = {},
 ) {
   let reads = 0;
   const writes: { method: string; path: string; body: unknown }[] = [];
@@ -55,10 +78,12 @@ async function check(
     if (pathname.startsWith("/users/"))
       return Response.json({ created_at: "2020-01-01T00:00:00Z" });
     if (pathname === "/search/issues") {
-      const items = campaign
-        ? ["a", "b", "c"].map((repository_url) => ({ repository_url }))
-        : [];
-      return Response.json({ total_count: items.length, items });
+      const items = repositories.map((repository_url) => ({ repository_url }));
+      return Response.json({
+        total_count: items.length,
+        incomplete_results: incomplete,
+        items,
+      });
     }
     if (searchParams.get("page") === "1")
       return Response.json(Array(100).fill({ pull_request: {} }));
@@ -80,14 +105,14 @@ async function check(
 }
 
 it("previews without writes", async () => {
-  expect(await check({}, true)).toEqual([]);
+  expect(await check({}, { dryRun: true })).toEqual([]);
 });
 
 it("replaces a stale verdict and protects unrelated labels on a campaign", async () => {
   const writes = await check();
   expect(writes.map(({ method, path }) => [method, path])).toEqual([
     ["POST", "/labels"],
-    ["DELETE", "/labels/invalid"],
+    ["DELETE", "/labels/closed%3A%20incomplete"],
     ["POST", "/comments"],
     ["PATCH", ""],
     ["PUT", "/lock"],
@@ -98,17 +123,18 @@ it("replaces a stale verdict and protects unrelated labels on a campaign", async
 });
 
 it("does not comment or lock again on a closed spam report", async () => {
-  const labels = ["spam", "invalid"].map((name) => ({ name }));
+  const labels = ["closed: spam", "closed: incomplete"].map((name) => ({
+    name,
+  }));
   const writes = await check({ labels, state: "closed", locked: true });
   expect(writes.map((write) => write.path)).toEqual([
     "/labels",
-    "/labels/spam",
-    "/labels/invalid",
+    "/labels/closed%3A%20incomplete",
   ]);
 });
 
 it("links to a duplicate beyond the first page using its database ID", async () => {
-  const writes = await check({}, false, false);
+  const writes = await check({}, { repositories: [] });
   expect(writes.at(-1)?.body).toEqual({
     state: "closed",
     state_reason: "duplicate",
@@ -116,16 +142,10 @@ it("links to a duplicate beyond the first page using its database ID", async () 
   });
 });
 
-it("skips internal automation", async () => {
+it("skips the reports of the other workflows", async () => {
   expect(
     await check({ user: { login: "github-actions[bot]", type: "Bot" } }),
   ).toEqual([]);
-});
-it("rejects external bot submissions", async () => {
-  const writes = await check({ user: { login: "other[bot]", type: "Bot" } });
-  expect(writes[0]?.body).toEqual({
-    labels: ["type: platform", "closed: bot"],
-  });
 });
 
 it("never reverses an editorial decision", async () => {
@@ -133,6 +153,27 @@ it("never reverses an editorial decision", async () => {
 });
 
 it("drops a stale result when a maintainer decides during the search", async () => {
-  const changes = { labels: [{ name: "decision: refused" }] };
-  expect(await check({}, false, true, changes)).toEqual([]);
+  const edit = { labels: [{ name: "decision: refused" }] };
+  expect(await check({}, { edit })).toEqual([]);
+});
+
+it("takes what a partial search found as proof", async () => {
+  const writes = await check({}, { incomplete: true });
+  expect(writes[0]?.body).toEqual({
+    labels: ["type: platform", "closed: spam"],
+  });
+});
+
+it("asks a person when a partial search found nothing", async () => {
+  const writes = await check(
+    { body: suggestion("https://new.example") },
+    { incomplete: true, repositories: [] },
+  );
+  expect(writes.map(({ method, path }) => [method, path])).toEqual([
+    ["POST", "/labels"],
+    ["DELETE", "/labels/closed%3A%20incomplete"],
+  ]);
+  expect(writes[0]?.body).toEqual({
+    labels: ["type: platform", "check: author", "check: domain"],
+  });
 });

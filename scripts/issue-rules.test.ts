@@ -271,14 +271,7 @@ it("reads the names and labels that the forms really have", () => {
 });
 
 it("reconciles only workflow labels and preserves human decisions", () => {
-  const stale = [
-    "invalid",
-    "spam",
-    "platform",
-    LABEL.incomplete,
-    LABEL.checkDomain,
-    "check-author",
-  ];
+  const stale = [LABEL.incomplete, LABEL.checkDomain, LABEL.checkAuthor];
   const manual = [LABEL.refused, "help wanted", "type: links"];
   const desired = [LABEL.platform, LABEL.spam];
   expect(labelChanges([...stale, ...manual], desired)).toEqual({

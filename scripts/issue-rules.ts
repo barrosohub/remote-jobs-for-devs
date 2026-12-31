@@ -7,7 +7,7 @@ const EVERY_DAYS = 30;
 /** One site promoted by one account in this many other repositories. */
 const CAMPAIGN_REPOSITORIES = 3;
 /** Issues and pull requests opened in other people's repositories in a week. */
-const MASS_POSTS = 100;
+export const MASS_POSTS = 100;
 /** An account and a domain must both be older than this. */
 const MINIMUM_AGE_DAYS = 365;
 
@@ -50,7 +50,6 @@ export const LABEL = {
   correction: "type: correction",
   site: "type: site",
   spam: "closed: spam",
-  bot: "closed: bot",
   duplicate: "closed: duplicate",
   incomplete: "closed: incomplete",
   newAccount: "closed: new account",
@@ -65,10 +64,7 @@ type Label = (typeof LABEL)[keyof typeof LABEL];
 
 /** An issue with one of these never got a review, unless a person decided on it. */
 const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
-  "spam",
-  "invalid",
   LABEL.spam,
-  LABEL.bot,
   LABEL.incomplete,
   LABEL.newAccount,
   LABEL.newDomain,
@@ -76,17 +72,10 @@ const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
 ]);
 const DECISIONS: ReadonlySet<string> = new Set([LABEL.accepted, LABEL.refused]);
 
-/** Reconcile only workflow labels, never editorial decisions or unrelated tags. */
-const managed = new Set<string>([
-  ...Object.values(LABEL).filter((name) => !DECISIONS.has(name)),
-  "platform",
-  "site",
-  "spam",
-  "invalid",
-  "duplicate",
-  "check-author",
-  "check-domain",
-]);
+/** The labels that the workflow adds, so it can also take them away. */
+const MANAGED: ReadonlySet<string> = new Set(
+  Object.values(LABEL).filter((name) => !DECISIONS.has(name)),
+);
 
 export function labelChanges(
   current: string[],
@@ -95,14 +84,13 @@ export function labelChanges(
   const wanted = new Set<string>(desired);
   return {
     add: desired.filter((name) => !current.includes(name)),
-    remove: current.filter((name) => managed.has(name) && !wanted.has(name)),
+    remove: current.filter((name) => MANAGED.has(name) && !wanted.has(name)),
   };
 }
 
 export interface Issue {
   number: number;
   id?: number;
-  bot?: boolean;
   title: string;
   body: string;
   author: string;
@@ -289,19 +277,9 @@ export function reviewIssue(
     return { outcome: "ok", reasons: [], labels };
   };
 
-  if (issue.bot)
-    return close("invalid", [
-      { label: LABEL.bot, reason: "Submissions from bots are not accepted." },
-    ]);
-
   const byAuthor = earlier.filter((other) => other.author === issue.author);
   const spam: string[] = [];
-  if (
-    byAuthor.some(
-      (other) =>
-        other.labels.includes(LABEL.spam) || other.labels.includes("spam"),
-    )
-  ) {
+  if (byAuthor.some((other) => other.labels.includes(LABEL.spam))) {
     spam.push("This account already sent spam to this project.");
   }
   if (site && campaign !== undefined && campaign >= CAMPAIGN_REPOSITORIES) {

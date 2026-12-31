@@ -1,1 +1,5 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
+contact_links:
+  - name: Spam policy
+    url: https://github.com/barrosohub/remote-jobs-for-devs/blob/main/CONTRIBUTING.md#spam-policy
+    about: Read it before you suggest a platform. Promoting your own platform is not accepted.

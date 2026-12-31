@@ -1,0 +1,46 @@
+name: Issues
+
+# Applies the spam policy in CONTRIBUTING.md to each issue. The text of an issue
+# is untrusted: only scripts/check-issue.ts reads it, and never as a command.
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Number of the issue to check
+        required: true
+
+concurrency:
+  group: issue-${{ github.event.issue.number || inputs.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Apply the spam policy
+    # What the owner opens, edits, or reopens stands, and spends no minutes.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.sender.login != github.repository_owner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # No packages are installed: the script uses only Node.js.
+      - name: Check the issue
+        run: node scripts/check-issue.ts "$NUMBER"
+        env:
+          NUMBER: ${{ github.event.issue.number || inputs.number }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+          GITHUB_TOKEN: ${{ github.token }}

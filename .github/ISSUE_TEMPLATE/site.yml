@@ -1,0 +1,19 @@
+name: Report a problem or share an idea
+description: Something on the site is broken, or could be better.
+labels: [site]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is about the site itself. Suggestions of platforms sent here are closed.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What happened, or what would you change?
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Link to the page
+      placeholder: https://remotejobsfor.dev/

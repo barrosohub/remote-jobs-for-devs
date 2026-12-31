@@ -15,6 +15,6 @@ export default defineConfig({
     // Component tests opt in to jsdom with a docblock; it is slow to create.
     environment: "node",
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: ["{src,scripts}/**/*.{test,spec}.{ts,tsx}"],
   },
 });

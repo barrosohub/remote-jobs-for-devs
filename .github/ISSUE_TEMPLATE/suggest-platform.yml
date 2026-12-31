@@ -1,12 +1,14 @@
 name: Suggest a platform
-description: Add a platform where developers can find remote work.
+description: Add a platform you do not own, work for, or promote.
 title: "Add "
 labels: [platform]
 body:
   - type: markdown
     attributes:
       value: |
-        A platform qualifies when it gathers openings from more than one company, has openings for developers, is in use, and publishes a privacy policy and a way to contact it. If it asks for an account or a payment, it must also show its terms. Platforms that only serve one country or region are welcome.
+        **Do not suggest a platform that you own, work for, represent, or promote.** An incomplete or promotional suggestion is closed automatically, and spam is locked. Read the [spam policy](https://github.com/barrosohub/remote-jobs-for-devs/blob/main/CONTRIBUTING.md#spam-policy) and [which platforms qualify](https://github.com/barrosohub/remote-jobs-for-devs/blob/main/CONTRIBUTING.md#which-platforms-qualify).
+
+        The platform's domain must have been registered more than one year ago, without exceptions. Use full `https://` links, without shorteners, tracking, or referral codes.
   - type: input
     id: platform
     attributes:
@@ -20,6 +22,17 @@ body:
       placeholder: https://
     validations:
       required: true
+  - type: textarea
+    id: openings
+    attributes:
+      label: Three developer openings from different companies
+      description: One link per line, each published in the last 30 days. If the platform keeps its openings private, link three public pages that show recent activity.
+      placeholder: |
+        https://
+        https://
+        https://
+    validations:
+      required: true
   - type: dropdown
     id: who-can-apply
     attributes:
@@ -28,14 +41,31 @@ body:
         - People anywhere in the world
         - It depends on each job
         - Only people in certain regions or countries
-        - I don't know
     validations:
       required: true
   - type: input
     id: source
     attributes:
       label: Link to the page that shows who can apply
-      description: For example its FAQ. Leave it empty if you did not find one.
+      description: For example its FAQ, its terms, or an opening that shows its location rule.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: cost
+    attributes:
+      label: What does a candidate pay?
+      options:
+        - Nothing
+        - Some features or jobs cost money
+        - Searching or applying costs money
+    validations:
+      required: true
+  - type: input
+    id: prices
+    attributes:
+      label: Link to its prices for candidates
+      description: Required if a candidate pays for anything.
       placeholder: https://
   - type: input
     id: privacy
@@ -44,17 +74,37 @@ body:
       placeholder: https://
     validations:
       required: true
-  - type: dropdown
-    id: relationship
+  - type: input
+    id: terms
     attributes:
-      label: Do you work for this platform, or did you make it?
-      options:
-        - "No"
-        - "Yes"
+      label: Link to its terms
+      description: Required if it asks for an account or a payment.
+      placeholder: https://
+  - type: input
+    id: contact
+    attributes:
+      label: How can people contact it?
+      description: Its contact page or public email address.
     validations:
       required: true
   - type: textarea
-    id: notes
+    id: reason
     attributes:
-      label: Anything else?
-      description: What it costs, or which regions it serves.
+      label: How did you find it, and why is it useful to developers?
+      description: In your own words. Text copied from the platform does not count.
+    validations:
+      required: true
+  - type: checkboxes
+    id: declaration
+    attributes:
+      label: Declaration
+      description: A false declaration gets the account blocked.
+      options:
+        - label: I do not own, work for, represent, or promote this platform, and I gain nothing if it is listed.
+          required: true
+        - label: I am a person and I wrote this myself. No bot or agent sent it.
+          required: true
+        - label: I searched the list and the issues, and nobody has suggested this platform.
+          required: true
+        - label: I read the spam policy.
+          required: true

@@ -11,16 +11,50 @@ A platform qualifies when it:
 - gathers openings or projects from more than one company;
 - has openings for developers;
 - is online and in use;
+- has a domain registered more than one year ago, without exceptions;
 - publishes a privacy policy and a way to contact it;
 - shows its terms, if it asks for an account or a payment.
 
-Platforms that only serve one country or region are welcome. If you work for the platform, say so in the issue.
+Platforms that only serve one country or region are welcome.
 
 Money never affects whether a platform is listed, where it appears, or how it is described.
 
 Being on the list is not a guarantee. Never pay an employer to apply for a job, and check a platform yourself before you give it your resume or your money.
 
+## Spam policy
+
+This list is an independent choice made for developers. It is not an advertising channel.
+
+**Do not suggest a platform that you own, work for, represent, or promote, or that gives you anything in return.** These are not accepted either:
+
+- the same platform posted across several repositories;
+- submissions sent by bots or AI agents;
+- link building, SEO, and affiliate campaigns;
+- shortened, tracking, or referral links;
+- asking again after a decision.
+
+| Submission                                                            | What happens                            |
+| --------------------------------------------------------------------- | --------------------------------------- |
+| Outside the forms, incomplete, or with a domain of one year or less   | Closed without a review                 |
+| A platform that is on the list or was already suggested               | Closed as a duplicate                   |
+| A second suggestion from the same person within 30 days               | Closed without a review                 |
+| A promotion campaign, or anything from an account that sent spam here | Closed, labeled `spam`, and locked      |
+| A false declaration, or an attempt to get around a block              | Account blocked, and reported to GitHub |
+
+A workflow applies these rules when an issue is opened or edited. For a suggestion, it also looks at what the account posted in public repositories in the last 90 days.
+
+A suggestion guarantees neither a place on the list nor an answer. The maintainer writes every description.
+
 ## For maintainers
+
+### Moderate the issues
+
+[`issues.yml`](.github/workflows/issues.yml) runs [`check-issue.ts`](scripts/check-issue.ts), and the limits are in [`issue-rules.ts`](scripts/issue-rules.ts). It never blocks an account.
+
+- `check-author` means a new account, or one that posted the platform elsewhere. `check-domain` means the registry did not give a date: look it up before you add the platform.
+- To overrule a decision, unlock the issue if needed, remove the label, and reopen it.
+- To check an older issue, run the workflow by hand with its number.
+- To block or report an account, open its GitHub profile and choose **Block or report**.
 
 ### Exceptions to the rules
 

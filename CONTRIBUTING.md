@@ -114,6 +114,8 @@ pnpm dev
 
 `pnpm data:readme` validates the files, says which field is wrong, and updates the table in the README, which goes in the same commit. `pnpm run ci` runs every check that CI runs.
 
+CI also asks the registry about the domain of every new platform, and fails if it is one year old or less. When the registry gives no date, the pull request shows a warning: look the date up before you merge.
+
 ### Change the site
 
 The code follows [Stack Blueprint](https://github.com/barrosohub/stack-blueprint), and [DESIGN.md](DESIGN.md) describes the interface. Interface text lives in `src/i18n`, in English, Portuguese, and Spanish.

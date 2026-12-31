@@ -21,12 +21,13 @@
     "test:e2e": "playwright test",
     "data:readme": "node scripts/generate-readme.ts",
     "data:check": "node scripts/generate-readme.ts --check",
+    "data:domains": "node scripts/check-domains.ts",
     "data:links": "node scripts/check-links.ts",
     "design:lint": "designmd lint DESIGN.md",
     "design:tokens": "designmd export --format css-tailwind DESIGN.md > src/app/design-tokens.css",
     "design:check": "pnpm design:lint && pnpm design:tokens && git diff --exit-code -- src/app/design-tokens.css",
     "perf:check": "node scripts/check-budgets.ts",
-    "ci": "pnpm data:check && pnpm typecheck && pnpm lint && pnpm format:check && pnpm design:check && pnpm test:unit && pnpm build && pnpm perf:check && pnpm test:e2e"
+    "ci": "pnpm data:check && pnpm data:domains && pnpm typecheck && pnpm lint && pnpm format:check && pnpm design:check && pnpm test:unit && pnpm build && pnpm perf:check && pnpm test:e2e"
   },
   "dependencies": {
     "@react-router/node": "^8.5.5",

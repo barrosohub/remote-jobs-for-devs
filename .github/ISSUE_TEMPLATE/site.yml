@@ -1,6 +1,6 @@
 name: Report a problem or share an idea
 description: Something on the site is broken, or could be better.
-labels: [site]
+labels: ["type: site"]
 body:
   - type: markdown
     attributes:

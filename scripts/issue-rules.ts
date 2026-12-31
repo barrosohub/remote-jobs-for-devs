@@ -37,7 +37,35 @@ const DECLARATIONS = 4;
 export const OTHER_FORMS = [
   "What is wrong, and what is right?",
   "What happened, or what would you change?",
-];
+] as const;
+
+/** Every label of an issue: its type, why it was closed, what to check, and the decision. */
+export const LABEL = {
+  platform: "type: platform",
+  correction: "type: correction",
+  site: "type: site",
+  spam: "closed: spam",
+  duplicate: "closed: duplicate",
+  incomplete: "closed: incomplete",
+  newAccount: "closed: new account",
+  newDomain: "closed: new domain",
+  tooSoon: "closed: too soon",
+  checkAuthor: "check: author",
+  checkDomain: "check: domain",
+  accepted: "decision: accepted",
+  refused: "decision: refused",
+} as const;
+type Label = (typeof LABEL)[keyof typeof LABEL];
+
+/** An issue with one of these never got a review, unless a person decided on it. */
+const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
+  LABEL.spam,
+  LABEL.incomplete,
+  LABEL.newAccount,
+  LABEL.newDomain,
+  LABEL.tooSoon,
+]);
+const DECISIONS: ReadonlySet<string> = new Set([LABEL.accepted, LABEL.refused]);
 
 export interface Issue {
   number: number;
@@ -67,8 +95,12 @@ export interface Facts {
 export interface Verdict {
   outcome: "ok" | "invalid" | "duplicate" | "spam";
   reasons: string[];
-  /** What a person has to look at, although nothing broke a rule. */
-  labels: ("check-author" | "check-domain")[];
+  labels: Label[];
+}
+
+interface Problem {
+  label: Label;
+  reason: string;
 }
 
 type Fields = ReadonlyMap<string, string>;
@@ -133,6 +165,19 @@ export function suggestedSite(
   return { host, names };
 }
 
+function typeOf(issue: Issue, fields: Fields): Label[] {
+  if (isSuggestion(issue, fields)) return [LABEL.platform];
+  if (fields.has(OTHER_FORMS[0])) return [LABEL.correction];
+  return fields.has(OTHER_FORMS[1]) ? [LABEL.site] : [];
+}
+
+function wasReviewed({ labels }: Issue): boolean {
+  return (
+    labels.some((label) => DECISIONS.has(label)) ||
+    !labels.some((label) => WITHOUT_REVIEW.has(label))
+  );
+}
+
 function formProblems(fields: Fields): string[] {
   const problems: string[] = [];
   const value = (label: string): string => fields.get(label) ?? "";
@@ -183,19 +228,27 @@ export function reviewIssue(
   const site = suggestedSite(issue);
   const posts = author.postsThisWeek;
   const campaign = author.repositoriesWithSite;
-  const labels: Verdict["labels"] = [];
-  if (site && (posts === undefined || campaign !== 0)) {
-    labels.push("check-author");
-  }
-  if (site && domainSince === undefined) labels.push("check-domain");
-  const verdict = (
-    outcome: Verdict["outcome"],
-    reasons: string[],
-  ): Verdict => ({ outcome, reasons, labels: outcome === "ok" ? labels : [] });
+  const type = typeOf(issue, fields);
+  const close = (
+    outcome: Exclude<Verdict["outcome"], "ok">,
+    problems: readonly Problem[],
+  ): Verdict => ({
+    outcome,
+    reasons: problems.map(({ reason }) => reason),
+    labels: [...type, ...new Set(problems.map(({ label }) => label))],
+  });
+  const accept = (): Verdict => {
+    const labels = [...type];
+    if (site && (posts === undefined || campaign !== 0)) {
+      labels.push(LABEL.checkAuthor);
+    }
+    if (site && domainSince === undefined) labels.push(LABEL.checkDomain);
+    return { outcome: "ok", reasons: [], labels };
+  };
 
   const byAuthor = earlier.filter((other) => other.author === issue.author);
   const spam: string[] = [];
-  if (byAuthor.some((other) => other.labels.includes("spam"))) {
+  if (byAuthor.some((other) => other.labels.includes(LABEL.spam))) {
     spam.push("This account already sent spam to this project.");
   }
   if (site && campaign !== undefined && campaign >= CAMPAIGN_REPOSITORIES) {
@@ -208,43 +261,65 @@ export function reviewIssue(
       `This account opened ${posts} issues and pull requests in other people's repositories in the last 7 days.`,
     );
   }
-  if (spam.length > 0) return verdict("spam", spam);
+  if (spam.length > 0) {
+    return close(
+      "spam",
+      spam.map((reason) => ({ label: LABEL.spam, reason })),
+    );
+  }
 
   if (days(author.createdAt, issue.createdAt) <= MINIMUM_AGE_DAYS) {
-    return verdict("invalid", [
-      `Only accounts more than one year old can open issues here, without exceptions. This one was created on ${author.createdAt.slice(0, 10)}.`,
+    return close("invalid", [
+      {
+        label: LABEL.newAccount,
+        reason: `Only accounts more than one year old can open issues here, without exceptions. This one was created on ${author.createdAt.slice(0, 10)}.`,
+      },
     ]);
   }
 
   if (!fields.has(FIELD.name)) {
     return OTHER_FORMS.some((label) => fields.get(label))
-      ? verdict("ok", [])
-      : verdict("invalid", ["It was not sent through one of the forms."]);
+      ? accept()
+      : close("invalid", [
+          {
+            label: LABEL.incomplete,
+            reason: "It was not sent through one of the forms.",
+          },
+        ]);
   }
 
   const host = site?.host;
   if (host && listedHosts.some((listed) => sameSite(listed, host))) {
-    return verdict("duplicate", ["This platform is already on the list."]);
+    return close("duplicate", [
+      {
+        label: LABEL.duplicate,
+        reason: "This platform is already on the list.",
+      },
+    ]);
   }
-  // An issue closed for its form, or as spam, never got a review.
-  const reviewed = earlier.filter(
-    ({ labels }) => !labels.includes("invalid") && !labels.includes("spam"),
-  );
+  const reviewed = earlier.filter(wasReviewed);
   const same = reviewed.find((other) => {
     const otherHost = suggestedSite(other)?.host;
     return host && otherHost && sameSite(otherHost, host);
   });
   if (same) {
-    return verdict("duplicate", [
-      `This platform was already suggested in #${same.number}.`,
+    return close("duplicate", [
+      {
+        label: LABEL.duplicate,
+        reason: `This platform was already suggested in #${same.number}.`,
+      },
     ]);
   }
 
-  const problems = formProblems(fields);
+  const problems: Problem[] = formProblems(fields).map((reason) => ({
+    label: LABEL.incomplete,
+    reason,
+  }));
   if (domainSince && days(domainSince, issue.createdAt) <= MINIMUM_AGE_DAYS) {
-    problems.push(
-      `The domain was registered on ${domainSince.slice(0, 10)}. It must be more than one year old, without exceptions.`,
-    );
+    problems.push({
+      label: LABEL.newDomain,
+      reason: `The domain was registered on ${domainSince.slice(0, 10)}. It must be more than one year old, without exceptions.`,
+    });
   }
   const recent = reviewed.some(
     (other) =>
@@ -253,9 +328,10 @@ export function reviewIssue(
       days(other.createdAt, issue.createdAt) < EVERY_DAYS,
   );
   if (recent) {
-    problems.push(
-      `Each person can suggest one platform every ${EVERY_DAYS} days.`,
-    );
+    problems.push({
+      label: LABEL.tooSoon,
+      reason: `Each person can suggest one platform every ${EVERY_DAYS} days.`,
+    });
   }
-  return verdict(problems.length > 0 ? "invalid" : "ok", problems);
+  return problems.length > 0 ? close("invalid", problems) : accept();
 }

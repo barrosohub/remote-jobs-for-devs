@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   FIELD,
+  LABEL,
   OTHER_FORMS,
   reviewIssue,
   type Facts,
@@ -61,7 +62,7 @@ describe("reviewIssue", () => {
     expect(reviewIssue(issue(), facts)).toEqual({
       outcome: "ok",
       reasons: [],
-      labels: [],
+      labels: [LABEL.platform],
     });
   });
 
@@ -103,12 +104,12 @@ describe("reviewIssue", () => {
     const author = { ...facts.author, postsThisWeek: undefined };
     expect(
       reviewIssue(issue(), { ...facts, author, domainSince: undefined }).labels,
-    ).toEqual(["check-author", "check-domain"]);
+    ).toEqual([LABEL.platform, LABEL.checkAuthor, LABEL.checkDomain]);
   });
 
   it.each([
     ["a complete suggestion", form()],
-    ["a correction", `### ${OTHER_FORMS[0] ?? ""}\n\nThe price changed.`],
+    ["a correction", `### ${OTHER_FORMS[0]}\n\nThe price changed.`],
   ])("closes %s from an account of one year or less", (_, body) => {
     const review = (createdAt: string): string =>
       reviewIssue(issue({ body }), {
@@ -139,12 +140,35 @@ describe("reviewIssue", () => {
   });
 
   it("lets a suggestion return after one that got no review", () => {
-    for (const label of ["invalid", "spam"]) {
+    for (const label of [LABEL.incomplete, LABEL.spam, LABEL.newDomain]) {
       const other = issue({ number: 45, author: "rui", labels: [label] });
       expect(reviewIssue(issue(), { ...facts, earlier: [other] }).outcome).toBe(
         "ok",
       );
     }
+  });
+
+  it("does not reopen a decision about a platform that came as spam", () => {
+    const labels = [LABEL.spam, LABEL.refused];
+    const earlier = [issue({ number: 45, author: "rui", labels })];
+    expect(reviewIssue(issue(), { ...facts, earlier }).outcome).toBe(
+      "duplicate",
+    );
+  });
+
+  it("labels every reason once, after the type", () => {
+    const body = form({ [FIELD.url]: "example.com", [FIELD.cost]: "" });
+    const incomplete = reviewIssue(issue({ body }), {
+      ...facts,
+      domainSince: "2026-12-01T00:00:00Z",
+    });
+    expect(incomplete.labels).toEqual([
+      LABEL.platform,
+      LABEL.incomplete,
+      LABEL.newDomain,
+    ]);
+    const spam = reviewIssue(issue(), { ...facts, author: promoter });
+    expect(spam.labels).toEqual([LABEL.platform, LABEL.spam]);
   });
 
   it("takes one suggestion per person every 30 days", () => {
@@ -175,8 +199,8 @@ describe("reviewIssue", () => {
   });
 
   it("closes everything from an account that sent spam before", () => {
-    const earlier = [issue({ number: 45, labels: ["spam"] })];
-    const body = `### ${OTHER_FORMS[1] ?? ""}\n\nThe menu is broken.`;
+    const earlier = [issue({ number: 45, labels: [LABEL.spam] })];
+    const body = `### ${OTHER_FORMS[1]}\n\nThe menu is broken.`;
     expect(reviewIssue(issue({ body }), { ...facts, earlier }).outcome).toBe(
       "spam",
     );
@@ -191,18 +215,21 @@ describe("reviewIssue", () => {
     ).toBe("invalid");
   });
 
-  it.each(OTHER_FORMS)("leaves the other forms alone: %s", (label) => {
-    const body = `### ${label}\n\nSee https://example.com and https://a.dev.`;
+  it.each([
+    [OTHER_FORMS[0], LABEL.correction],
+    [OTHER_FORMS[1], LABEL.site],
+  ])("only gives a type to the other forms: %s", (field, label) => {
+    const body = `### ${field}\n\nSee https://example.com and https://a.dev.`;
     expect(
       reviewIssue(issue({ title: "Correct Arc", body }), {
         ...facts,
         author: promoter,
-      }).outcome,
-    ).toBe("ok");
+      }),
+    ).toEqual({ outcome: "ok", reasons: [], labels: [label] });
   });
 });
 
-it("reads the labels that the forms really have", () => {
+it("reads the names and labels that the forms really have", () => {
   const read = (file: string): string =>
     readFileSync(
       join(import.meta.dirname, "../.github/ISSUE_TEMPLATE", file),
@@ -213,7 +240,12 @@ it("reads the labels that the forms really have", () => {
     expect(suggestion).toContain(`      label: ${label}\n`);
   }
   expect(suggestion.match(/- label: /g)).toHaveLength(4);
-  const others = read("correct-platform.yml") + read("site.yml");
+  expect(suggestion).toContain(`\nlabels: ["${LABEL.platform}"]\n`);
+  const correction = read("correct-platform.yml");
+  expect(correction).toContain(`\nlabels: ["${LABEL.correction}"]\n`);
+  const site = read("site.yml");
+  expect(site).toContain(`\nlabels: ["${LABEL.site}"]\n`);
+  const others = correction + site;
   for (const label of OTHER_FORMS) {
     expect(others).toContain(`      label: ${label}\n`);
   }

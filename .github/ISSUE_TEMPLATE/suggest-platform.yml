@@ -1,7 +1,7 @@
 name: Suggest a platform
 description: Add a platform you do not own, work for, or promote.
 title: "Add "
-labels: [platform]
+labels: ["type: platform"]
 body:
   - type: markdown
     attributes:

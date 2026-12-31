@@ -41,7 +41,7 @@ This list is an independent choice made for developers. It is not an advertising
 | Outside the forms, incomplete, or with a domain of one year or less   | Closed without a review                 |
 | A platform that is on the list or was already suggested               | Closed as a duplicate                   |
 | A second suggestion from the same person within 30 days               | Closed without a review                 |
-| A promotion campaign, or anything from an account that sent spam here | Closed, labeled `spam`, and locked      |
+| A promotion campaign, or anything from an account that sent spam here | Closed as spam, and locked              |
 | A false declaration, or an attempt to get around a block              | Account blocked, and reported to GitHub |
 
 A workflow applies these rules when an issue is opened or edited. For a suggestion, it also looks at what the account posted in public repositories in the last 90 days.
@@ -54,8 +54,19 @@ A suggestion guarantees neither a place on the list nor an answer. The maintaine
 
 [`issues.yml`](.github/workflows/issues.yml) runs [`check-issue.ts`](scripts/check-issue.ts), and the limits are in [`issue-rules.ts`](scripts/issue-rules.ts). It never blocks an account.
 
-- `check-author` means an account that posted the platform elsewhere, or that GitHub does not let anyone search. `check-domain` means the registry did not give a date: look it up before you add the platform.
-- To overrule a decision, unlock the issue if needed, remove the label, and reopen it.
+Every label belongs to one group, so an issue shows what it is, what happened to it, and why:
+
+| Group       | Labels                                                                     | Who adds it  |
+| ----------- | -------------------------------------------------------------------------- | ------------ |
+| `type:`     | `platform`, `correction`, `site`, `links`                                  | The workflow |
+| `closed:`   | `spam`, `duplicate`, `incomplete`, `new account`, `new domain`, `too soon` | The workflow |
+| `check:`    | `author`, `domain`                                                         | The workflow |
+| `decision:` | `accepted`, `refused`                                                      | A person     |
+
+- `check: author` means an account that posted the platform elsewhere, or that GitHub does not let anyone search. `check: domain` means the registry did not give a date: look it up before you add the platform.
+- Add a `decision:` label when you close an issue that you reviewed. A refused platform is then closed as a duplicate if anyone sends it again.
+- The workflow looks at an issue when it is opened or edited. Run it again by hand before you add a platform, because a campaign can grow later.
+- To overrule the workflow, unlock the issue if needed, remove the `closed:` label, and reopen it.
 - To check an older issue, run the workflow by hand with its number.
 - To block or report an account, open its GitHub profile and choose **Block or report**.
 

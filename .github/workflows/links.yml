@@ -39,12 +39,12 @@ jobs:
       - name: Open an issue, or update the one that is open
         if: ${{ steps.links.outputs.attention != '0' }}
         run: |
-          number=$(gh issue list --label links --state open --json number --jq '.[0].number // empty')
+          number=$(gh issue list --label "type: links" --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh issue edit "$number" --body-file report.md
           else
-            gh label create links --description "Links that need attention" --force
-            gh issue create --title "Platform links need attention" --label links --body-file report.md
+            gh label create "type: links" --description "Links that need attention" --color 1d76db --force
+            gh issue create --title "Platform links need attention" --label "type: links" --body-file report.md
           fi
         env:
           GH_TOKEN: ${{ github.token }}

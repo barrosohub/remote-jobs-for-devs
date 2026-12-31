@@ -137,13 +137,10 @@ function comment({ outcome, reasons }: Verdict): string {
 
 async function act(verdict: Verdict): Promise<void> {
   const path = `/repos/${REPOSITORY}/issues/${number}`;
-  if (verdict.outcome === "ok") {
-    if (verdict.labels.length > 0) {
-      await github(`${path}/labels`, "POST", { labels: verdict.labels });
-    }
-    return;
+  if (verdict.labels.length > 0) {
+    await github(`${path}/labels`, "POST", { labels: verdict.labels });
   }
-  await github(`${path}/labels`, "POST", { labels: [verdict.outcome] });
+  if (verdict.outcome === "ok") return;
   await github(`${path}/comments`, "POST", { body: comment(verdict) });
   await github(path, "PATCH", {
     state: "closed",

@@ -200,7 +200,7 @@ describe("reviewIssue", () => {
 
   it("closes everything from an account that sent spam before", () => {
     const earlier = [issue({ number: 45, labels: [LABEL.spam] })];
-    const body = `### ${OTHER_FORMS[1] ?? ""}\n\nThe menu is broken.`;
+    const body = `### ${OTHER_FORMS[1]}\n\nThe menu is broken.`;
     expect(reviewIssue(issue({ body }), { ...facts, earlier }).outcome).toBe(
       "spam",
     );

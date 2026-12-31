@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { registrationDate } from "./domain-age.ts";
 import {
   hostOf,
@@ -57,22 +58,38 @@ async function github<T>(path: string, method = "GET", body?: object) {
   return (text === "" ? undefined : JSON.parse(text)) as T;
 }
 
-/** Public posts of the author outside their own repositories and this one. */
+/**
+ * Public posts of the author outside their own repositories and this one. It
+ * goes without the token of the workflow: with it, GitHub leaves out most of
+ * the posts in other repositories (3 of 37 in one case), without an error.
+ */
 async function searchPosts(author: string, days: number, term = "") {
   const since = new Date(Date.now() - days * 86_400_000)
     .toISOString()
     .slice(0, 10);
   const query = `author:${author} -user:${author} -repo:${REPOSITORY} created:>=${since} ${term}`;
-  try {
-    return await github<{
-      total_count: number;
-      items: { repository_url: string }[];
-    }>(`/search/issues?per_page=100&q=${encodeURIComponent(query)}`);
-  } catch (error) {
-    // GitHub hides some accounts from search. A person then decides.
-    console.warn(error instanceof Error ? error.message : error);
-    return undefined;
+  const url = `https://api.github.com/search/issues?per_page=100&q=${encodeURIComponent(query)}`;
+  for (const lastTry of [false, true]) {
+    const response = await fetch(url, {
+      headers: {
+        accept: "application/vnd.github+json",
+        "user-agent": "issue-check",
+      },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (response.ok) {
+      return (await response.json()) as {
+        total_count: number;
+        items: { repository_url: string }[];
+      };
+    }
+    console.warn(`Search for ${author}: HTTP ${response.status}`);
+    // The public limit is counted per minute. GitHub also hides some accounts
+    // from search, and then a person decides.
+    if (lastTry || ![403, 429].includes(response.status)) break;
+    await setTimeout(61_000);
   }
+  return undefined;
 }
 
 async function readAuthor(issue: Issue): Promise<Author> {

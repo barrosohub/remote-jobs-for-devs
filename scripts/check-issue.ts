@@ -4,9 +4,8 @@ import { setTimeout } from "node:timers/promises";
 import { registrationDate } from "./domain-age.ts";
 import {
   hostOf,
+  isDecided,
   labelChanges,
-  LABEL,
-  MASS_POSTS,
   reviewIssue,
   suggestedSite,
   type Author,
@@ -40,6 +39,7 @@ interface ApiIssue {
   state: string;
   created_at: string;
   author_association: string;
+  closed_by?: { login: string } | null;
   user: { login: string; type: string };
   labels: { name: string }[];
   pull_request?: object;
@@ -82,7 +82,10 @@ async function searchPosts(author: string, days: number, term = "") {
       },
       signal: AbortSignal.timeout(20_000),
     }).catch(() => undefined);
-    if (!response) return undefined;
+    if (!response) {
+      console.warn(`Search for ${author}: no answer`);
+      return undefined;
+    }
     if (response.ok) {
       return (await response.json()) as {
         total_count: number;
@@ -113,21 +116,18 @@ async function readAuthor(issue: Issue): Promise<Author> {
       (match?.items ?? []).map((item) => item.repository_url),
     ),
   );
-  // What a partial search found is proof. What it did not find is not.
-  const complete = matches.every(
-    (match) => match?.incomplete_results === false,
-  );
-  const posts = week?.total_count ?? 0;
   return {
     createdAt: user.created_at,
-    postsThisWeek:
-      week?.incomplete_results === false || posts >= MASS_POSTS
-        ? posts
-        : undefined,
-    repositoriesWithSite:
-      repositories.size > 0 || (matches.length > 0 && complete)
-        ? repositories.size
-        : undefined,
+    postsThisWeek: {
+      found: week?.total_count ?? 0,
+      complete: week?.incomplete_results === false,
+    },
+    repositoriesWithSite: {
+      found: repositories.size,
+      complete:
+        matches.length > 0 &&
+        matches.every((match) => match?.incomplete_results === false),
+    },
   };
 }
 
@@ -139,7 +139,7 @@ function toIssue(issue: ApiIssue): Issue {
     body: issue.body ?? "",
     author: issue.user.login,
     createdAt: issue.created_at,
-    labels: issue.labels.map((label) => label.name),
+    labels: labelsOf(issue),
   };
 }
 
@@ -155,51 +155,72 @@ function comment({ outcome, reasons }: Verdict): string {
   return `Closed automatically, without a review.\n\n${list}\n\n${next}`;
 }
 
-function decided(issue: ApiIssue): boolean {
-  return issue.labels.some(
-    ({ name }) => name === LABEL.accepted || name === LABEL.refused,
+function labelsOf(issue: ApiIssue): string[] {
+  return issue.labels.map(({ name }) => name);
+}
+
+/** Closing an issue does not take it out of the policy, if its author did it. */
+function closedByOther(issue: ApiIssue): boolean {
+  return (
+    issue.state === "closed" && issue.closed_by?.login !== issue.user.login
   );
 }
 
-async function act(verdict: Verdict): Promise<void> {
-  const path = `/repos/${REPOSITORY}/issues/${number}`;
-  // A search retry can take a minute. Never apply a stale result over an edit.
-  const latest = await github<ApiIssue>(path);
-  if (
-    decided(latest) ||
-    latest.body !== current.body ||
-    latest.title !== current.title ||
-    latest.state !== current.state ||
-    latest.locked !== current.locked
-  ) {
-    console.log(`#${number}: changed during review, skipping`);
-    return;
-  }
-  const labels = latest.labels.map(({ name }) => name);
-  const { add, remove } = labelChanges(labels, verdict.labels);
-  if (add.length) await github(`${path}/labels`, "POST", { labels: add });
-  for (const name of remove) {
-    await github(`${path}/labels/${encodeURIComponent(name)}`, "DELETE");
-  }
-  if (verdict.outcome === "ok") return;
-  const alreadyClosed =
-    current.state === "closed" &&
+/** A search retry can take a minute, and the issue may be another one by then. */
+function changedSince(before: ApiIssue, now: ApiIssue): boolean {
+  return (
+    isDecided(labelsOf(now)) ||
+    now.title !== before.title ||
+    now.body !== before.body ||
+    now.locked !== before.locked ||
+    closedByOther(now) !== closedByOther(before) ||
+    (before.state === "closed" && now.state === "open")
+  );
+}
+
+async function close(
+  path: string,
+  issue: ApiIssue,
+  verdict: Verdict,
+): Promise<void> {
+  const labels = labelsOf(issue);
+  const alreadyExplained =
+    issue.state === "closed" &&
     verdict.labels.some(
       (name) => name.startsWith("closed:") && labels.includes(name),
     );
-  if (!alreadyClosed && !current.locked) {
+  if (!alreadyExplained && !issue.locked) {
     await github(`${path}/comments`, "POST", { body: comment(verdict) });
   }
-  if (current.state === "open") {
+  if (issue.state === "open") {
+    // GitHub calls it a duplicate only when there is another issue to link.
     await github(path, "PATCH", {
       state: "closed",
-      ...(verdict.duplicateOf
-        ? { state_reason: "duplicate", duplicate_issue_id: verdict.duplicateOf }
-        : { state_reason: "not_planned" }),
+      ...(verdict.duplicateId === undefined
+        ? { state_reason: "not_planned" }
+        : {
+            state_reason: "duplicate",
+            duplicate_issue_id: verdict.duplicateId,
+          }),
     });
   }
-  if (verdict.outcome === "spam" && !current.locked) {
+  if (verdict.outcome === "spam" && !issue.locked) {
     await github(`${path}/lock`, "PUT", { lock_reason: "spam" });
+  }
+}
+
+async function act(before: ApiIssue, verdict: Verdict): Promise<void> {
+  const path = `/repos/${REPOSITORY}/issues/${number}`;
+  const issue = await github<ApiIssue>(path);
+  if (changedSince(before, issue)) {
+    console.log(`#${number}: it changed during the check, so nothing was done`);
+    return;
+  }
+  const { add, remove } = labelChanges(labelsOf(issue), verdict.labels);
+  if (add.length > 0) await github(`${path}/labels`, "POST", { labels: add });
+  if (verdict.outcome !== "ok") await close(path, issue, verdict);
+  for (const name of remove) {
+    await github(`${path}/labels/${encodeURIComponent(name)}`, "DELETE");
   }
 }
 
@@ -215,8 +236,8 @@ const skip =
   current.pull_request !== undefined ||
   current.user.type === "Bot" ||
   TRUSTED.has(current.author_association) ||
-  (!dryRun && decided(current)) ||
-  (!force && (current.state !== "open" || number <= LAST_BEFORE_POLICY));
+  (!dryRun && isDecided(labelsOf(current))) ||
+  (!force && (closedByOther(current) || number <= LAST_BEFORE_POLICY));
 if (skip) {
   console.log(`#${number}: the policy does not apply`);
 } else {
@@ -245,5 +266,5 @@ if (skip) {
     listedHosts,
   });
   console.log(`#${number}:`, JSON.stringify(verdict, null, 2));
-  if (!dryRun) await act(verdict);
+  if (!dryRun) await act(current, verdict);
 }

@@ -16,7 +16,8 @@ on:
         default: true
 
 concurrency:
-  group: issue-${{ github.event.issue.number || inputs.number }}
+  # A preview has its own group, so it never cancels a check that acts.
+  group: issue-${{ github.event.issue.number || inputs.number }}-${{ inputs.dry_run && 'preview' || 'act' }}
   cancel-in-progress: true
 
 permissions:

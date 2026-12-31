@@ -7,7 +7,7 @@ const EVERY_DAYS = 30;
 /** One site promoted by one account in this many other repositories. */
 const CAMPAIGN_REPOSITORIES = 3;
 /** Issues and pull requests opened in other people's repositories in a week. */
-export const MASS_POSTS = 100;
+const MASS_POSTS = 100;
 /** An account and a domain must both be older than this. */
 const MINIMUM_AGE_DAYS = 365;
 
@@ -33,6 +33,8 @@ export const FIELD = {
   reason: "How did you find it, and why is it useful to developers?",
   declaration: "Declaration",
 } as const;
+/** The answer to "cost" that needs neither prices nor terms. */
+export const FREE = "Nothing";
 export const DECLARATIONS = [
   "I do not own, work for, represent, or promote this platform, and I gain nothing if it is listed.",
   "I am a person and I wrote this myself. No bot or agent sent it.",
@@ -72,25 +74,36 @@ const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
 ]);
 const DECISIONS: ReadonlySet<string> = new Set([LABEL.accepted, LABEL.refused]);
 
-/** The labels that the workflow adds, so it can also take them away. */
-const MANAGED: ReadonlySet<string> = new Set(
-  Object.values(LABEL).filter((name) => !DECISIONS.has(name)),
+/**
+ * What a new check can take away. Spam stays: the posts that proved it leave
+ * the search after 90 days, and the next check of the author needs the label.
+ */
+const REMOVABLE: ReadonlySet<string> = new Set(
+  Object.values(LABEL).filter(
+    (name) => !DECISIONS.has(name) && name !== LABEL.spam,
+  ),
 );
 
+/** A person decided, so the workflow leaves the issue alone. */
+export function isDecided(labels: readonly string[]): boolean {
+  return labels.some((label) => DECISIONS.has(label));
+}
+
 export function labelChanges(
-  current: string[],
-  desired: Label[],
+  current: readonly string[],
+  desired: readonly Label[],
 ): { add: Label[]; remove: string[] } {
   const wanted = new Set<string>(desired);
   return {
     add: desired.filter((name) => !current.includes(name)),
-    remove: current.filter((name) => MANAGED.has(name) && !wanted.has(name)),
+    remove: current.filter((name) => REMOVABLE.has(name) && !wanted.has(name)),
   };
 }
 
 export interface Issue {
   number: number;
-  id?: number;
+  /** What the API of GitHub asks for to link a duplicate. */
+  id: number;
   title: string;
   body: string;
   author: string;
@@ -100,10 +113,15 @@ export interface Issue {
 
 export interface Author {
   createdAt: string;
-  /** Undefined when GitHub does not let the account be searched. */
-  postsThisWeek: number | undefined;
+  postsThisWeek: Count;
   /** Other repositories where the account posted the same site. */
-  repositoriesWithSite: number | undefined;
+  repositoriesWithSite: Count;
+}
+
+/** What GitHub search found. It is proof even when the search is not complete. */
+export interface Count {
+  found: number;
+  complete: boolean;
 }
 
 export interface Facts {
@@ -118,7 +136,8 @@ export interface Verdict {
   outcome: "ok" | "invalid" | "duplicate" | "spam";
   reasons: string[];
   labels: Label[];
-  duplicateOf?: number;
+  /** The `id` of the earlier issue. A platform on the list has none. */
+  duplicateId?: number;
 }
 
 interface Problem {
@@ -153,8 +172,14 @@ export function hostOf(url: string | URL): string {
 }
 
 function linksIn(text: string): URL[] {
-  return (text.match(/https:\/\/[^\s<>()[\]"'`]+/g) ?? [])
-    .map(parseLink)
+  return (text.match(/https?:\/\/[^\s<>()[\]"'`]+/gi) ?? [])
+    .filter((link) => URL.canParse(link))
+    .map((link) => new URL(link));
+}
+
+function secureLinksIn(text: string): URL[] {
+  return linksIn(text)
+    .map((link) => parseLink(link.href))
     .filter((link) => link !== undefined);
 }
 
@@ -165,7 +190,7 @@ function sameSite(a: string, b: string): boolean {
 function isSuggestion(issue: Issue, fields: Fields): boolean {
   if (fields.has(FIELD.name) || fields.has(FIELD.url)) return true;
   if (OTHER_FORMS.some((label) => fields.has(label))) return false;
-  return /^\W*(add|suggest|submit|include|list)\b/i.test(issue.title);
+  return /^\W*(add|suggest|submit|include|list)/i.test(issue.title);
 }
 
 /** The site an issue suggests: how to search for it, and its address. */
@@ -176,7 +201,7 @@ export function suggestedSite(
   if (!isSuggestion(issue, fields)) return undefined;
   const link =
     parseLink(fields.get(FIELD.url) ?? "") ??
-    linksIn(issue.body).find(
+    secureLinksIn(issue.body).find(
       (url) => !/(^|\.)(github\.com|remotejobsfor\.dev)$/.test(url.hostname),
     );
   const host = link && hostOf(link);
@@ -196,19 +221,18 @@ function typeOf(issue: Issue, fields: Fields): Label[] {
 
 function wasReviewed({ labels }: Issue): boolean {
   return (
-    labels.some((label) => DECISIONS.has(label)) ||
-    !labels.some((label) => WITHOUT_REVIEW.has(label))
+    isDecided(labels) || !labels.some((label) => WITHOUT_REVIEW.has(label))
   );
 }
 
-function formProblems(fields: Fields): string[] {
+function formProblems(body: string, fields: Fields): string[] {
   const problems: string[] = [];
   const value = (label: string): string => fields.get(label) ?? "";
   const links: string[] = [FIELD.url, FIELD.source, FIELD.privacy];
   const cost = value(FIELD.cost);
-  if (cost && cost !== "Nothing") {
-    links.push(FIELD.prices, FIELD.terms);
-  } else if (value(FIELD.terms) !== "") links.push(FIELD.terms);
+  const paid = cost !== "" && cost !== FREE;
+  if (paid) links.push(FIELD.prices);
+  if (paid || value(FIELD.terms) !== "") links.push(FIELD.terms);
   for (const label of links) {
     if (!parseLink(value(label))) {
       problems.push(`"${label}" needs one full \`https://\` link.`);
@@ -218,7 +242,7 @@ function formProblems(fields: Fields): string[] {
     if (value(label) === "") problems.push(`"${label}" is empty.`);
   }
   const openings = new Set(
-    linksIn(value(FIELD.openings)).map((link) => link.href),
+    secureLinksIn(value(FIELD.openings)).map((link) => link.href),
   );
   if (openings.size < 3) {
     problems.push(`"${FIELD.openings}" needs three different links.`);
@@ -233,7 +257,8 @@ function formProblems(fields: Fields): string[] {
   if (!DECLARATIONS.every((line) => ticked.includes(line))) {
     problems.push("Every line of the declaration must be true and ticked.");
   }
-  const all = [...fields.values()].flatMap(linksIn);
+  // The whole text, because a link can also be outside the answers.
+  const all = linksIn(body);
   if (all.some((link) => SHORTENERS.has(hostOf(link)))) {
     problems.push("Shortened links are not accepted.");
   }
@@ -270,7 +295,7 @@ export function reviewIssue(
   });
   const accept = (): Verdict => {
     const labels = [...type];
-    if (site && (posts === undefined || campaign !== 0)) {
+    if (site && !(posts.complete && campaign.complete && !campaign.found)) {
       labels.push(LABEL.checkAuthor);
     }
     if (site && domainSince === undefined) labels.push(LABEL.checkDomain);
@@ -282,14 +307,14 @@ export function reviewIssue(
   if (byAuthor.some((other) => other.labels.includes(LABEL.spam))) {
     spam.push("This account already sent spam to this project.");
   }
-  if (site && campaign !== undefined && campaign >= CAMPAIGN_REPOSITORIES) {
+  if (site && campaign.found >= CAMPAIGN_REPOSITORIES) {
     spam.push(
-      `This account mentioned the platform in at least ${campaign} other repositories in the last 90 days.`,
+      `This account mentioned the platform in at least ${campaign.found} other repositories in the last 90 days.`,
     );
   }
-  if (site && posts !== undefined && posts >= MASS_POSTS) {
+  if (site && posts.found >= MASS_POSTS) {
     spam.push(
-      `This account opened ${posts} issues and pull requests in other people's repositories in the last 7 days.`,
+      `This account opened ${posts.found} issues and pull requests in other people's repositories in the last 7 days.`,
     );
   }
   if (spam.length > 0) {
@@ -341,14 +366,16 @@ export function reviewIssue(
           reason: `This platform was already suggested in #${same.number}.`,
         },
       ]),
-      duplicateOf: same.id,
+      duplicateId: same.id,
     };
   }
 
-  const problems: Problem[] = formProblems(fields).map((reason) => ({
-    label: LABEL.incomplete,
-    reason,
-  }));
+  const problems: Problem[] = formProblems(issue.body, fields).map(
+    (reason) => ({
+      label: LABEL.incomplete,
+      reason,
+    }),
+  );
   if (domainSince && days(domainSince, issue.createdAt) <= MINIMUM_AGE_DAYS) {
     problems.push({
       label: LABEL.newDomain,

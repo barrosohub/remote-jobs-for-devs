@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { DECLARATIONS, FIELD } from "./issue-rules.ts";
+import { form } from "./issue-form.fixture.ts";
+import { FIELD } from "./issue-rules.ts";
 
-const original = process.argv;
+const originalArgv = process.argv;
 const example = {
   number: 50,
   title: "Add Example",
@@ -13,26 +14,8 @@ const example = {
   labels: [{ name: "closed: incomplete" }, { name: "help wanted" }],
 };
 
-function suggestion(site: string): string {
-  const answers = {
-    [FIELD.name]: "New Example",
-    [FIELD.url]: site,
-    [FIELD.openings]: `${site}/1\n${site}/2\n${site}/3`,
-    [FIELD.scope]: "It depends on each job",
-    [FIELD.source]: `${site}/faq`,
-    [FIELD.cost]: "Nothing",
-    [FIELD.privacy]: `${site}/privacy`,
-    [FIELD.contact]: "hello@new.example",
-    [FIELD.reason]: "A colleague found a job there, and the filters are good.",
-    [FIELD.declaration]: DECLARATIONS.map((line) => `- [x] ${line}`).join("\n"),
-  };
-  return Object.entries(answers)
-    .map(([label, value]) => `### ${label}\n\n${value}`)
-    .join("\n\n");
-}
-
 afterEach(() => {
-  process.argv = original;
+  process.argv = originalArgv;
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -112,10 +95,10 @@ it("replaces a stale verdict and protects unrelated labels on a campaign", async
   const writes = await check();
   expect(writes.map(({ method, path }) => [method, path])).toEqual([
     ["POST", "/labels"],
-    ["DELETE", "/labels/closed%3A%20incomplete"],
     ["POST", "/comments"],
     ["PATCH", ""],
     ["PUT", "/lock"],
+    ["DELETE", "/labels/closed%3A%20incomplete"],
   ]);
   expect(writes[0]?.body).toEqual({
     labels: ["type: platform", "closed: spam"],
@@ -135,7 +118,7 @@ it("does not comment or lock again on a closed spam report", async () => {
 
 it("links to a duplicate beyond the first page using its database ID", async () => {
   const writes = await check({}, { repositories: [] });
-  expect(writes.at(-1)?.body).toEqual({
+  expect(writes.find(({ method }) => method === "PATCH")?.body).toEqual({
     state: "closed",
     state_reason: "duplicate",
     duplicate_issue_id: 999,
@@ -157,6 +140,22 @@ it("drops a stale result when a maintainer decides during the search", async () 
   expect(await check({}, { edit })).toEqual([]);
 });
 
+it("acts on a spammer who closes the issue during the check", async () => {
+  const edit = { state: "closed", closed_by: { login: "example" } };
+  const writes = await check({}, { edit });
+  expect(writes.map(({ path }) => path)).toEqual([
+    "/labels",
+    "/comments",
+    "/lock",
+    "/labels/closed%3A%20incomplete",
+  ]);
+});
+
+it("leaves the issue alone when a maintainer closes it during the check", async () => {
+  const edit = { state: "closed", closed_by: { login: "maintainer" } };
+  expect(await check({}, { edit })).toEqual([]);
+});
+
 it("takes what a partial search found as proof", async () => {
   const writes = await check({}, { incomplete: true });
   expect(writes[0]?.body).toEqual({
@@ -166,7 +165,7 @@ it("takes what a partial search found as proof", async () => {
 
 it("asks a person when a partial search found nothing", async () => {
   const writes = await check(
-    { body: suggestion("https://new.example") },
+    { body: form({ [FIELD.url]: "https://new.example" }) },
     { incomplete: true, repositories: [] },
   );
   expect(writes.map(({ method, path }) => [method, path])).toEqual([

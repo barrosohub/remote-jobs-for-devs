@@ -64,7 +64,7 @@ Every label belongs to one group, so an issue shows what it is, what happened to
 | `decision:` | `accepted`, `refused`                                                      | A person     |
 
 - `check: author` means an account that posted the platform elsewhere, or that GitHub did not search completely. `check: domain` means the registry did not give a date: look it up before you add the platform.
-- Add a `decision:` label when you close an issue that you reviewed. The workflow never changes an issue that has one, and a refused platform is closed as a duplicate if anyone sends it again.
+- Add a `decision:` label when you close an issue that you reviewed. The workflow never changes an issue that has one, and a refused platform is closed as a duplicate if anyone sends it again. It never takes `closed: spam` away either.
 - Before you add a platform, run the workflow again by hand with the number of the issue, because a campaign can grow later. It only shows the result, unless you turn off the preview.
 - To overrule the workflow, unlock the issue if needed, replace the `closed:` label with a `decision:` label, and reopen it.
 - The workflow cannot tell who works for a platform, when an opening was posted, or if the three companies are different. Check that yourself.

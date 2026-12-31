@@ -4,6 +4,8 @@
 
 [Open an issue](https://github.com/barrosohub/remote-jobs-for-devs/issues/new/choose) to suggest a platform, correct a fact, report a problem with the site, or propose an idea. The maintainer checks it and makes the change.
 
+**Your GitHub account must be more than one year old, without exceptions.** Issues from newer accounts are closed automatically, whatever they are about.
+
 ## Which platforms qualify
 
 A platform qualifies when it:
@@ -35,6 +37,7 @@ This list is an independent choice made for developers. It is not an advertising
 
 | Submission                                                            | What happens                            |
 | --------------------------------------------------------------------- | --------------------------------------- |
+| From a GitHub account of one year or less                             | Closed without a review                 |
 | Outside the forms, incomplete, or with a domain of one year or less   | Closed without a review                 |
 | A platform that is on the list or was already suggested               | Closed as a duplicate                   |
 | A second suggestion from the same person within 30 days               | Closed without a review                 |
@@ -51,7 +54,7 @@ A suggestion guarantees neither a place on the list nor an answer. The maintaine
 
 [`issues.yml`](.github/workflows/issues.yml) runs [`check-issue.ts`](scripts/check-issue.ts), and the limits are in [`issue-rules.ts`](scripts/issue-rules.ts). It never blocks an account.
 
-- `check-author` means a new account, or one that posted the platform elsewhere. `check-domain` means the registry did not give a date: look it up before you add the platform.
+- `check-author` means an account that posted the platform elsewhere, or that GitHub does not let anyone search. `check-domain` means the registry did not give a date: look it up before you add the platform.
 - To overrule a decision, unlock the issue if needed, remove the label, and reopen it.
 - To check an older issue, run the workflow by hand with its number.
 - To block or report an account, open its GitHub profile and choose **Block or report**.

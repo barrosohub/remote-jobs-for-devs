@@ -91,7 +91,7 @@ Many "remote" jobs only accept people from certain countries, and you often find
 
 ## Suggest or correct a platform
 
-[Open an issue](https://github.com/barrosohub/remote-jobs-for-devs/issues/new/choose). Contributions are made through issues only, and pull requests from contributors are closed.
+[Open an issue](https://github.com/barrosohub/remote-jobs-for-devs/issues/new/choose). Contributions are made through issues only, from GitHub accounts more than one year old. Pull requests from contributors are closed.
 
 **Do not suggest a platform that you own, work for, or promote.** Promotion is closed automatically under the [spam policy](CONTRIBUTING.md#spam-policy).
 

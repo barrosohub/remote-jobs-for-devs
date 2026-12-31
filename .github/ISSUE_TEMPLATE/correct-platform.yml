@@ -3,6 +3,10 @@ description: Something on the list is wrong or out of date.
 title: "Correct "
 labels: [platform]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Your GitHub account must be more than one year old, without exceptions. Issues from newer accounts are closed automatically.
   - type: input
     id: platform
     attributes:

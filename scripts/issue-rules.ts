@@ -8,8 +8,8 @@ const EVERY_DAYS = 30;
 const CAMPAIGN_REPOSITORIES = 3;
 /** Issues and pull requests opened in other people's repositories in a week. */
 const MASS_POSTS = 100;
-const NEW_ACCOUNT_DAYS = 90;
-const DOMAIN_DAYS = 365;
+/** An account and a domain must both be older than this. */
+const MINIMUM_AGE_DAYS = 365;
 
 const SHORTENERS = new Set(
   "bit.ly buff.ly cutt.ly dub.co dub.sh goo.gl is.gd lnkd.in ow.ly rb.gy rebrand.ly shorturl.at t.co t.ly tinyurl.com".split(
@@ -184,10 +184,7 @@ export function reviewIssue(
   const posts = author.postsThisWeek;
   const campaign = author.repositoriesWithSite;
   const labels: Verdict["labels"] = [];
-  if (
-    days(author.createdAt, issue.createdAt) < NEW_ACCOUNT_DAYS ||
-    (site && (posts === undefined || campaign !== 0))
-  ) {
+  if (site && (posts === undefined || campaign !== 0)) {
     labels.push("check-author");
   }
   if (site && domainSince === undefined) labels.push("check-domain");
@@ -212,6 +209,12 @@ export function reviewIssue(
     );
   }
   if (spam.length > 0) return verdict("spam", spam);
+
+  if (days(author.createdAt, issue.createdAt) <= MINIMUM_AGE_DAYS) {
+    return verdict("invalid", [
+      `Only accounts more than one year old can open issues here, without exceptions. This one was created on ${author.createdAt.slice(0, 10)}.`,
+    ]);
+  }
 
   if (!fields.has(FIELD.name)) {
     return OTHER_FORMS.some((label) => fields.get(label))
@@ -238,7 +241,7 @@ export function reviewIssue(
   }
 
   const problems = formProblems(fields);
-  if (domainSince && days(domainSince, issue.createdAt) <= DOMAIN_DAYS) {
+  if (domainSince && days(domainSince, issue.createdAt) <= MINIMUM_AGE_DAYS) {
     problems.push(
       `The domain was registered on ${domainSince.slice(0, 10)}. It must be more than one year old, without exceptions.`,
     );

@@ -131,7 +131,7 @@ function comment({ outcome, reasons }: Verdict): string {
   const next =
     outcome === "duplicate"
       ? "Asking again does not change a decision."
-      : `Read [the rules](${RULES}), then open a new issue with the form and fill in every field.`;
+      : `Read [the rules](${RULES}) before you open another issue.`;
   return `Closed automatically, without a review.\n\n${list}\n\n${next}`;
 }
 

@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         This form is about the site itself. Suggestions of platforms sent here are closed.
+
+        Your GitHub account must be more than one year old, without exceptions. Issues from newer accounts are closed automatically.
   - type: textarea
     id: feedback
     attributes:

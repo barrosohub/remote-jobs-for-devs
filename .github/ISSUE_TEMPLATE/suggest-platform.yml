@@ -8,6 +8,8 @@ body:
       value: |
         **Do not suggest a platform that you own, work for, represent, or promote.** An incomplete or promotional suggestion is closed automatically, and spam is locked. Read the [spam policy](https://github.com/barrosohub/remote-jobs-for-devs/blob/main/CONTRIBUTING.md#spam-policy) and [which platforms qualify](https://github.com/barrosohub/remote-jobs-for-devs/blob/main/CONTRIBUTING.md#which-platforms-qualify).
 
+        Your GitHub account must be more than one year old, without exceptions. Issues from newer accounts are closed automatically.
+
         The platform's domain must have been registered more than one year ago, without exceptions. Use full `https://` links, without shorteners, tracking, or referral codes.
   - type: input
     id: platform

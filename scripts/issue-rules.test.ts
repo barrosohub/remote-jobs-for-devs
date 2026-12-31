@@ -106,6 +106,19 @@ describe("reviewIssue", () => {
     ).toEqual(["check-author", "check-domain"]);
   });
 
+  it.each([
+    ["a complete suggestion", form()],
+    ["a correction", `### ${OTHER_FORMS[0] ?? ""}\n\nThe price changed.`],
+  ])("closes %s from an account of one year or less", (_, body) => {
+    const review = (createdAt: string): string =>
+      reviewIssue(issue({ body }), {
+        ...facts,
+        author: { ...facts.author, createdAt },
+      }).outcome;
+    expect(review("2026-02-01T00:00:00Z")).toBe("invalid");
+    expect(review("2026-01-31T00:00:00Z")).toBe("ok");
+  });
+
   it("closes a platform that is on the list", () => {
     const listedHosts = ["jobs.example.com", "example.com"];
     expect(reviewIssue(issue(), { ...facts, listedHosts }).outcome).toBe(

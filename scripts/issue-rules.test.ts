@@ -1,39 +1,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { form } from "./issue-form.fixture.ts";
 import {
+  DECLARATIONS,
   FIELD,
+  FREE,
   LABEL,
   OTHER_FORMS,
+  labelChanges,
   reviewIssue,
   type Facts,
   type Issue,
 } from "./issue-rules.ts";
 
-const answers: Record<string, string> = {
-  [FIELD.name]: "Example Jobs",
-  [FIELD.url]: "https://www.example.com/remote",
-  [FIELD.openings]:
-    "https://example.com/jobs/1\nhttps://example.com/jobs/2\nhttps://example.com/jobs/3",
-  [FIELD.scope]: "It depends on each job",
-  [FIELD.source]: "https://example.com/faq",
-  [FIELD.cost]: "Nothing",
-  [FIELD.prices]: "_No response_",
-  [FIELD.privacy]: "https://example.com/privacy",
-  [FIELD.terms]: "_No response_",
-  [FIELD.contact]: "hello@example.com",
-  [FIELD.reason]: "A colleague found a job there, and the filters are good.",
-  [FIELD.declaration]: "- [x] One\n- [X] Two\n- [x] Three\n- [x] Four",
-};
-
-function form(changes: Record<string, string> = {}): string {
-  return Object.entries({ ...answers, ...changes })
-    .map(([label, value]) => `### ${label}\n\n${value}`)
-    .join("\n\n");
-}
-
 function issue(changes: Partial<Issue> = {}): Issue {
   return {
+    id: 5000,
     number: 50,
     title: "Add Example Jobs",
     body: form(),
@@ -47,15 +30,18 @@ function issue(changes: Partial<Issue> = {}): Issue {
 const facts: Facts = {
   author: {
     createdAt: "2020-01-01T00:00:00Z",
-    postsThisWeek: 2,
-    repositoriesWithSite: 0,
+    postsThisWeek: { found: 2, complete: true },
+    repositoriesWithSite: { found: 0, complete: true },
   },
   domainSince: "2019-05-01T00:00:00Z",
   earlier: [],
   listedHosts: ["remoteok.com"],
 };
 
-const promoter = { ...facts.author, repositoriesWithSite: 3 };
+const promoter = {
+  ...facts.author,
+  repositoriesWithSite: { found: 3, complete: false },
+};
 
 describe("reviewIssue", () => {
   it("accepts a complete suggestion", () => {
@@ -79,7 +65,8 @@ describe("reviewIssue", () => {
     [FIELD.contact, "_No response_"],
     [FIELD.openings, "https://example.com/jobs/1\nhttps://example.com/jobs/1"],
     [FIELD.openings, "https://bit.ly/1 https://bit.ly/2 https://bit.ly/3"],
-    [FIELD.cost, "Some features or jobs cost money"],
+    [FIELD.privacy, "https://example.com/privacy?ref=ana"],
+    [FIELD.declaration, "- [x] One\n- [x] Two\n- [x] Three\n- [x] Four"],
     [FIELD.reason, "Good site"],
     [FIELD.declaration, "- [ ] One\n- [x] Two\n- [x] Three\n- [x] Four"],
   ])("closes a suggestion with a wrong answer: %s = %s", (label, value) => {
@@ -100,11 +87,57 @@ describe("reviewIssue", () => {
     );
   });
 
+  it.each([
+    "Some features or jobs cost money",
+    "Searching or applying costs money",
+  ])("requires both prices and terms for %s", (cost) => {
+    const body = form({ [FIELD.cost]: cost });
+    expect(reviewIssue(issue({ body }), facts).reasons).toHaveLength(2);
+    const complete = form({
+      [FIELD.cost]: cost,
+      [FIELD.prices]: "https://example.com/pricing",
+      [FIELD.terms]: "https://example.com/terms",
+    });
+    expect(reviewIssue(issue({ body: complete }), facts).outcome).toBe("ok");
+  });
+
   it("asks a person when a fact is missing", () => {
-    const author = { ...facts.author, postsThisWeek: undefined };
+    const author = {
+      ...facts.author,
+      postsThisWeek: { found: 0, complete: false },
+    };
     expect(
       reviewIssue(issue(), { ...facts, author, domainSince: undefined }).labels,
     ).toEqual([LABEL.platform, LABEL.checkAuthor, LABEL.checkDomain]);
+  });
+
+  it("asks a person when the platform was posted elsewhere, below the limit", () => {
+    const author = {
+      ...facts.author,
+      repositoriesWithSite: { found: 2, complete: true },
+    };
+    expect(reviewIssue(issue(), { ...facts, author })).toMatchObject({
+      outcome: "ok",
+      labels: [LABEL.platform, LABEL.checkAuthor],
+    });
+  });
+
+  it.each([
+    ["the main link", form({ [FIELD.url]: "HTTPS://example.com/?ref=ana" })],
+    [
+      "another answer",
+      form({ [FIELD.contact]: "http://example.com/?via=ana" }),
+    ],
+    ["text before the answers", `https://a.dev/?utm_source=x\n\n${form()}`],
+    ["a repeated answer", `### ${FIELD.name}\n\nhttps://bit.ly/x\n\n${form()}`],
+  ])("finds a tracking or short link in %s", (_, body) => {
+    expect(reviewIssue(issue({ body }), facts).outcome).toBe("invalid");
+  });
+
+  it("needs the declaration of the form, not any four lines", () => {
+    const declaration = "- [x] a\n- [x] b\n- [x] c\n- [x] d";
+    const body = form({ [FIELD.declaration]: declaration });
+    expect(reviewIssue(issue({ body }), facts).outcome).toBe("invalid");
   });
 
   it.each([
@@ -132,10 +165,11 @@ describe("reviewIssue", () => {
   });
 
   it("closes a platform that was suggested before", () => {
-    const other = issue({ number: 45, author: "rui" });
+    const other = issue({ id: 4500, number: 45, author: "rui" });
     expect(reviewIssue(issue(), { ...facts, earlier: [other] })).toMatchObject({
       outcome: "duplicate",
       reasons: ["This platform was already suggested in #45."],
+      duplicateId: 4500,
     });
   });
 
@@ -189,7 +223,10 @@ describe("reviewIssue", () => {
   });
 
   it("treats mass posting as spam, inside or outside the form", () => {
-    const author = { ...facts.author, postsThisWeek: 404 };
+    const author = {
+      ...facts.author,
+      postsThisWeek: { found: 404, complete: false },
+    };
     const body = "Suggesting **Example** (https://example.com).";
     for (const text of [form(), body]) {
       expect(
@@ -239,7 +276,10 @@ it("reads the names and labels that the forms really have", () => {
   for (const label of Object.values(FIELD)) {
     expect(suggestion).toContain(`      label: ${label}\n`);
   }
+  for (const line of DECLARATIONS)
+    expect(suggestion).toContain(`- label: ${line}\n`);
   expect(suggestion.match(/- label: /g)).toHaveLength(4);
+  expect(suggestion).toContain(`        - ${FREE}\n`);
   expect(suggestion).toContain(`\nlabels: ["${LABEL.platform}"]\n`);
   const correction = read("correct-platform.yml");
   expect(correction).toContain(`\nlabels: ["${LABEL.correction}"]\n`);
@@ -249,4 +289,25 @@ it("reads the names and labels that the forms really have", () => {
   for (const label of OTHER_FORMS) {
     expect(others).toContain(`      label: ${label}\n`);
   }
+});
+
+it("reconciles only workflow labels and preserves human decisions", () => {
+  const stale = [LABEL.incomplete, LABEL.checkDomain, LABEL.checkAuthor];
+  const manual = [LABEL.refused, "help wanted", "type: links"];
+  const desired = [LABEL.platform, LABEL.spam];
+  expect(labelChanges([...stale, ...manual], desired)).toEqual({
+    add: desired,
+    remove: stale,
+  });
+  expect(labelChanges([...desired, ...manual], desired)).toEqual({
+    add: [],
+    remove: [],
+  });
+});
+
+it("never takes the spam label away, even when the posts are gone", () => {
+  expect(labelChanges([LABEL.platform, LABEL.spam], [LABEL.platform])).toEqual({
+    add: [],
+    remove: [],
+  });
 });

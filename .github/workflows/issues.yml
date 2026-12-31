@@ -10,9 +10,14 @@ on:
       number:
         description: Number of the issue to check
         required: true
+      dry_run:
+        description: Preview the decision without changing the issue
+        type: boolean
+        default: true
 
 concurrency:
-  group: issue-${{ github.event.issue.number || inputs.number }}
+  # A preview has its own group, so it never cancels a check that acts.
+  group: issue-${{ github.event.issue.number || inputs.number }}-${{ inputs.dry_run && 'preview' || 'act' }}
   cancel-in-progress: true
 
 permissions:
@@ -42,5 +47,6 @@ jobs:
         run: node scripts/check-issue.ts "$NUMBER"
         env:
           NUMBER: ${{ github.event.issue.number || inputs.number }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' }}
           GITHUB_TOKEN: ${{ github.token }}

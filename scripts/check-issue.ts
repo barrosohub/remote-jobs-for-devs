@@ -4,6 +4,8 @@ import { setTimeout } from "node:timers/promises";
 import { registrationDate } from "./domain-age.ts";
 import {
   hostOf,
+  isDecided,
+  labelChanges,
   reviewIssue,
   suggestedSite,
   type Author,
@@ -29,12 +31,15 @@ const dryRun = process.env.DRY_RUN === "true";
 const force = process.env.FORCE === "true";
 
 interface ApiIssue {
+  id: number;
+  locked: boolean;
   number: number;
   title: string;
   body: string | null;
   state: string;
   created_at: string;
   author_association: string;
+  closed_by?: { login: string } | null;
   user: { login: string; type: string };
   labels: { name: string }[];
   pull_request?: object;
@@ -76,10 +81,15 @@ async function searchPosts(author: string, days: number, term = "") {
         "user-agent": "issue-check",
       },
       signal: AbortSignal.timeout(20_000),
-    });
+    }).catch(() => undefined);
+    if (!response) {
+      console.warn(`Search for ${author}: no answer`);
+      return undefined;
+    }
     if (response.ok) {
       return (await response.json()) as {
         total_count: number;
+        incomplete_results: boolean;
         items: { repository_url: string }[];
       };
     }
@@ -101,25 +111,35 @@ async function readAuthor(issue: Issue): Promise<Author> {
       searchPosts(issue.author, 90, `"${name}"`),
     ),
   ]);
-  const found = matches.filter((match) => match !== undefined);
   const repositories = new Set(
-    found.flatMap(({ items }) => items.map((item) => item.repository_url)),
+    matches.flatMap((match) =>
+      (match?.items ?? []).map((item) => item.repository_url),
+    ),
   );
   return {
     createdAt: user.created_at,
-    postsThisWeek: week?.total_count,
-    repositoriesWithSite: found.length > 0 ? repositories.size : undefined,
+    postsThisWeek: {
+      found: week?.total_count ?? 0,
+      complete: week?.incomplete_results === false,
+    },
+    repositoriesWithSite: {
+      found: repositories.size,
+      complete:
+        matches.length > 0 &&
+        matches.every((match) => match?.incomplete_results === false),
+    },
   };
 }
 
 function toIssue(issue: ApiIssue): Issue {
   return {
+    id: issue.id,
     number: issue.number,
     title: issue.title,
     body: issue.body ?? "",
     author: issue.user.login,
     createdAt: issue.created_at,
-    labels: issue.labels.map((label) => label.name),
+    labels: labelsOf(issue),
   };
 }
 
@@ -135,19 +155,72 @@ function comment({ outcome, reasons }: Verdict): string {
   return `Closed automatically, without a review.\n\n${list}\n\n${next}`;
 }
 
-async function act(verdict: Verdict): Promise<void> {
-  const path = `/repos/${REPOSITORY}/issues/${number}`;
-  if (verdict.labels.length > 0) {
-    await github(`${path}/labels`, "POST", { labels: verdict.labels });
+function labelsOf(issue: ApiIssue): string[] {
+  return issue.labels.map(({ name }) => name);
+}
+
+/** Closing an issue does not take it out of the policy, if its author did it. */
+function closedByOther(issue: ApiIssue): boolean {
+  return (
+    issue.state === "closed" && issue.closed_by?.login !== issue.user.login
+  );
+}
+
+/** A search retry can take a minute, and the issue may be another one by then. */
+function changedSince(before: ApiIssue, now: ApiIssue): boolean {
+  return (
+    isDecided(labelsOf(now)) ||
+    now.title !== before.title ||
+    now.body !== before.body ||
+    now.locked !== before.locked ||
+    closedByOther(now) !== closedByOther(before) ||
+    (before.state === "closed" && now.state === "open")
+  );
+}
+
+async function close(
+  path: string,
+  issue: ApiIssue,
+  verdict: Verdict,
+): Promise<void> {
+  const labels = labelsOf(issue);
+  const alreadyExplained =
+    issue.state === "closed" &&
+    verdict.labels.some(
+      (name) => name.startsWith("closed:") && labels.includes(name),
+    );
+  if (!alreadyExplained && !issue.locked) {
+    await github(`${path}/comments`, "POST", { body: comment(verdict) });
   }
-  if (verdict.outcome === "ok") return;
-  await github(`${path}/comments`, "POST", { body: comment(verdict) });
-  await github(path, "PATCH", {
-    state: "closed",
-    state_reason: verdict.outcome === "duplicate" ? "duplicate" : "not_planned",
-  });
-  if (verdict.outcome === "spam") {
+  if (issue.state === "open") {
+    // GitHub calls it a duplicate only when there is another issue to link.
+    await github(path, "PATCH", {
+      state: "closed",
+      ...(verdict.duplicateId === undefined
+        ? { state_reason: "not_planned" }
+        : {
+            state_reason: "duplicate",
+            duplicate_issue_id: verdict.duplicateId,
+          }),
+    });
+  }
+  if (verdict.outcome === "spam" && !issue.locked) {
     await github(`${path}/lock`, "PUT", { lock_reason: "spam" });
+  }
+}
+
+async function act(before: ApiIssue, verdict: Verdict): Promise<void> {
+  const path = `/repos/${REPOSITORY}/issues/${number}`;
+  const issue = await github<ApiIssue>(path);
+  if (changedSince(before, issue)) {
+    console.log(`#${number}: it changed during the check, so nothing was done`);
+    return;
+  }
+  const { add, remove } = labelChanges(labelsOf(issue), verdict.labels);
+  if (add.length > 0) await github(`${path}/labels`, "POST", { labels: add });
+  if (verdict.outcome !== "ok") await close(path, issue, verdict);
+  for (const name of remove) {
+    await github(`${path}/labels/${encodeURIComponent(name)}`, "DELETE");
   }
 }
 
@@ -163,16 +236,23 @@ const skip =
   current.pull_request !== undefined ||
   current.user.type === "Bot" ||
   TRUSTED.has(current.author_association) ||
-  (!force && (current.state !== "open" || number <= LAST_BEFORE_POLICY));
+  (!dryRun && isDecided(labelsOf(current))) ||
+  (!force && (closedByOther(current) || number <= LAST_BEFORE_POLICY));
 if (skip) {
   console.log(`#${number}: the policy does not apply`);
 } else {
-  const recent = await github<ApiIssue[]>(
-    `/repos/${REPOSITORY}/issues?state=all&per_page=100`,
-  );
-  const earlier = recent
-    .filter((other) => !other.pull_request && other.number < number)
-    .map(toIssue);
+  const earlier: Issue[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await github<ApiIssue[]>(
+      `/repos/${REPOSITORY}/issues?state=all&per_page=100&page=${page}`,
+    );
+    earlier.push(
+      ...batch
+        .filter((other) => !other.pull_request && other.number < number)
+        .map(toIssue),
+    );
+    if (batch.length < 100) break;
+  }
   const issue = toIssue(current);
   const host = suggestedSite(issue)?.host;
   const [author, domainSince] = await Promise.all([
@@ -186,5 +266,5 @@ if (skip) {
     listedHosts,
   });
   console.log(`#${number}:`, JSON.stringify(verdict, null, 2));
-  if (!dryRun) await act(verdict);
+  if (!dryRun) await act(current, verdict);
 }

@@ -33,7 +33,12 @@ export const FIELD = {
   reason: "How did you find it, and why is it useful to developers?",
   declaration: "Declaration",
 } as const;
-const DECLARATIONS = 4;
+export const DECLARATIONS = [
+  "I do not own, work for, represent, or promote this platform, and I gain nothing if it is listed.",
+  "I am a person and I wrote this myself. No bot or agent sent it.",
+  "I searched the list and the issues, and nobody has suggested this platform.",
+  "I read the spam policy.",
+];
 export const OTHER_FORMS = [
   "What is wrong, and what is right?",
   "What happened, or what would you change?",
@@ -45,6 +50,7 @@ export const LABEL = {
   correction: "type: correction",
   site: "type: site",
   spam: "closed: spam",
+  bot: "closed: bot",
   duplicate: "closed: duplicate",
   incomplete: "closed: incomplete",
   newAccount: "closed: new account",
@@ -59,7 +65,10 @@ type Label = (typeof LABEL)[keyof typeof LABEL];
 
 /** An issue with one of these never got a review, unless a person decided on it. */
 const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
+  "spam",
+  "invalid",
   LABEL.spam,
+  LABEL.bot,
   LABEL.incomplete,
   LABEL.newAccount,
   LABEL.newDomain,
@@ -67,8 +76,33 @@ const WITHOUT_REVIEW: ReadonlySet<string> = new Set([
 ]);
 const DECISIONS: ReadonlySet<string> = new Set([LABEL.accepted, LABEL.refused]);
 
+/** Reconcile only workflow labels, never editorial decisions or unrelated tags. */
+const managed = new Set<string>([
+  ...Object.values(LABEL).filter((name) => !DECISIONS.has(name)),
+  "platform",
+  "site",
+  "spam",
+  "invalid",
+  "duplicate",
+  "check-author",
+  "check-domain",
+]);
+
+export function labelChanges(
+  current: string[],
+  desired: Label[],
+): { add: Label[]; remove: string[] } {
+  const wanted = new Set<string>(desired);
+  return {
+    add: desired.filter((name) => !current.includes(name)),
+    remove: current.filter((name) => managed.has(name) && !wanted.has(name)),
+  };
+}
+
 export interface Issue {
   number: number;
+  id?: number;
+  bot?: boolean;
   title: string;
   body: string;
   author: string;
@@ -96,6 +130,7 @@ export interface Verdict {
   outcome: "ok" | "invalid" | "duplicate" | "spam";
   reasons: string[];
   labels: Label[];
+  duplicateOf?: number;
 }
 
 interface Problem {
@@ -140,9 +175,9 @@ function sameSite(a: string, b: string): boolean {
 }
 
 function isSuggestion(issue: Issue, fields: Fields): boolean {
-  if (fields.has(FIELD.name)) return true;
+  if (fields.has(FIELD.name) || fields.has(FIELD.url)) return true;
   if (OTHER_FORMS.some((label) => fields.has(label))) return false;
-  return /^\W*(add|suggest|submit|include|list)/i.test(issue.title);
+  return /^\W*(add|suggest|submit|include|list)\b/i.test(issue.title);
 }
 
 /** The site an issue suggests: how to search for it, and its address. */
@@ -162,7 +197,7 @@ export function suggestedSite(
   const names = [host, name.length >= 5 ? name : undefined].filter(
     (value) => value !== undefined,
   );
-  return { host, names };
+  return { host, names: [...new Set(names)] };
 }
 
 function typeOf(issue: Issue, fields: Fields): Label[] {
@@ -182,8 +217,10 @@ function formProblems(fields: Fields): string[] {
   const problems: string[] = [];
   const value = (label: string): string => fields.get(label) ?? "";
   const links: string[] = [FIELD.url, FIELD.source, FIELD.privacy];
-  if (value(FIELD.cost).includes("cost money")) links.push(FIELD.prices);
-  if (value(FIELD.terms) !== "") links.push(FIELD.terms);
+  const cost = value(FIELD.cost);
+  if (cost && cost !== "Nothing") {
+    links.push(FIELD.prices, FIELD.terms);
+  } else if (value(FIELD.terms) !== "") links.push(FIELD.terms);
   for (const label of links) {
     if (!parseLink(value(label))) {
       problems.push(`"${label}" needs one full \`https://\` link.`);
@@ -201,17 +238,23 @@ function formProblems(fields: Fields): string[] {
   if (value(FIELD.reason).length < 40) {
     problems.push(`"${FIELD.reason}" needs a real answer.`);
   }
-  const ticked = value(FIELD.declaration).match(/^- \[x\] /gim) ?? [];
-  if (ticked.length < DECLARATIONS) {
+  const ticked = value(FIELD.declaration)
+    .split("\n")
+    .filter((line) => /^- \[x\] /i.test(line))
+    .map((line) => line.slice(6).trim());
+  if (!DECLARATIONS.every((line) => ticked.includes(line))) {
     problems.push("Every line of the declaration must be true and ticked.");
   }
   const all = [...fields.values()].flatMap(linksIn);
   if (all.some((link) => SHORTENERS.has(hostOf(link)))) {
     problems.push("Shortened links are not accepted.");
   }
-  const target = parseLink(value(FIELD.url));
-  if (target && [...target.searchParams.keys()].some((k) => TRACKING.test(k))) {
-    problems.push("The link to the platform has a tracking or referral code.");
+  if (
+    all.some((link) =>
+      [...link.searchParams.keys()].some((k) => TRACKING.test(k)),
+    )
+  ) {
+    problems.push("A link has a tracking or referral code.");
   }
   return problems;
 }
@@ -246,14 +289,24 @@ export function reviewIssue(
     return { outcome: "ok", reasons: [], labels };
   };
 
+  if (issue.bot)
+    return close("invalid", [
+      { label: LABEL.bot, reason: "Submissions from bots are not accepted." },
+    ]);
+
   const byAuthor = earlier.filter((other) => other.author === issue.author);
   const spam: string[] = [];
-  if (byAuthor.some((other) => other.labels.includes(LABEL.spam))) {
+  if (
+    byAuthor.some(
+      (other) =>
+        other.labels.includes(LABEL.spam) || other.labels.includes("spam"),
+    )
+  ) {
     spam.push("This account already sent spam to this project.");
   }
   if (site && campaign !== undefined && campaign >= CAMPAIGN_REPOSITORIES) {
     spam.push(
-      `This account promoted the same platform in ${campaign} other repositories in the last 90 days.`,
+      `This account mentioned the platform in at least ${campaign} other repositories in the last 90 days.`,
     );
   }
   if (site && posts !== undefined && posts >= MASS_POSTS) {
@@ -278,7 +331,7 @@ export function reviewIssue(
   }
 
   if (!fields.has(FIELD.name)) {
-    return OTHER_FORMS.some((label) => fields.get(label))
+    return !site && OTHER_FORMS.some((label) => fields.get(label))
       ? accept()
       : close("invalid", [
           {
@@ -303,12 +356,15 @@ export function reviewIssue(
     return host && otherHost && sameSite(otherHost, host);
   });
   if (same) {
-    return close("duplicate", [
-      {
-        label: LABEL.duplicate,
-        reason: `This platform was already suggested in #${same.number}.`,
-      },
-    ]);
+    return {
+      ...close("duplicate", [
+        {
+          label: LABEL.duplicate,
+          reason: `This platform was already suggested in #${same.number}.`,
+        },
+      ]),
+      duplicateOf: same.id,
+    };
   }
 
   const problems: Problem[] = formProblems(fields).map((reason) => ({

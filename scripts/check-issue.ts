@@ -4,6 +4,8 @@ import { setTimeout } from "node:timers/promises";
 import { registrationDate } from "./domain-age.ts";
 import {
   hostOf,
+  labelChanges,
+  LABEL,
   reviewIssue,
   suggestedSite,
   type Author,
@@ -29,6 +31,8 @@ const dryRun = process.env.DRY_RUN === "true";
 const force = process.env.FORCE === "true";
 
 interface ApiIssue {
+  id: number;
+  locked: boolean;
   number: number;
   title: string;
   body: string | null;
@@ -76,12 +80,15 @@ async function searchPosts(author: string, days: number, term = "") {
         "user-agent": "issue-check",
       },
       signal: AbortSignal.timeout(20_000),
-    });
+    }).catch(() => undefined);
+    if (!response) return undefined;
     if (response.ok) {
-      return (await response.json()) as {
+      const result = (await response.json()) as {
         total_count: number;
+        incomplete_results: boolean;
         items: { repository_url: string }[];
       };
+      return result.incomplete_results ? undefined : result;
     }
     console.warn(`Search for ${author}: HTTP ${response.status}`);
     // The public limit is counted per minute. GitHub also hides some accounts
@@ -93,6 +100,13 @@ async function searchPosts(author: string, days: number, term = "") {
 }
 
 async function readAuthor(issue: Issue): Promise<Author> {
+  if (issue.bot) {
+    return {
+      createdAt: issue.createdAt,
+      postsThisWeek: undefined,
+      repositoriesWithSite: undefined,
+    };
+  }
   const site = suggestedSite(issue);
   const [user, week, ...matches] = await Promise.all([
     github<{ created_at: string }>(`/users/${issue.author}`),
@@ -108,16 +122,22 @@ async function readAuthor(issue: Issue): Promise<Author> {
   return {
     createdAt: user.created_at,
     postsThisWeek: week?.total_count,
-    repositoriesWithSite: found.length > 0 ? repositories.size : undefined,
+    repositoriesWithSite:
+      repositories.size > 0 ||
+      (matches.length > 0 && found.length === matches.length)
+        ? repositories.size
+        : undefined,
   };
 }
 
 function toIssue(issue: ApiIssue): Issue {
   return {
+    id: issue.id,
     number: issue.number,
     title: issue.title,
     body: issue.body ?? "",
     author: issue.user.login,
+    bot: issue.user.type === "Bot",
     createdAt: issue.created_at,
     labels: issue.labels.map((label) => label.name),
   };
@@ -135,18 +155,51 @@ function comment({ outcome, reasons }: Verdict): string {
   return `Closed automatically, without a review.\n\n${list}\n\n${next}`;
 }
 
+function decided(issue: ApiIssue): boolean {
+  return issue.labels.some(
+    ({ name }) => name === LABEL.accepted || name === LABEL.refused,
+  );
+}
+
 async function act(verdict: Verdict): Promise<void> {
   const path = `/repos/${REPOSITORY}/issues/${number}`;
-  if (verdict.labels.length > 0) {
-    await github(`${path}/labels`, "POST", { labels: verdict.labels });
+  // A search retry can take a minute. Never apply a stale result over an edit.
+  const latest = await github<ApiIssue>(path);
+  if (
+    decided(latest) ||
+    latest.body !== current.body ||
+    latest.title !== current.title ||
+    latest.state !== current.state ||
+    latest.locked !== current.locked
+  ) {
+    console.log(`#${number}: changed during review, skipping`);
+    return;
+  }
+  const labels = latest.labels.map(({ name }) => name);
+  const { add, remove } = labelChanges(labels, verdict.labels);
+  if (add.length) await github(`${path}/labels`, "POST", { labels: add });
+  for (const name of remove) {
+    await github(`${path}/labels/${encodeURIComponent(name)}`, "DELETE");
   }
   if (verdict.outcome === "ok") return;
-  await github(`${path}/comments`, "POST", { body: comment(verdict) });
-  await github(path, "PATCH", {
-    state: "closed",
-    state_reason: verdict.outcome === "duplicate" ? "duplicate" : "not_planned",
-  });
-  if (verdict.outcome === "spam") {
+  const alreadyClosed =
+    current.state === "closed" &&
+    (labels.includes(verdict.outcome) ||
+      verdict.labels.some(
+        (name) => name.startsWith("closed:") && labels.includes(name),
+      ));
+  if (!alreadyClosed && !current.locked) {
+    await github(`${path}/comments`, "POST", { body: comment(verdict) });
+  }
+  if (current.state === "open") {
+    await github(path, "PATCH", {
+      state: "closed",
+      ...(verdict.duplicateOf
+        ? { state_reason: "duplicate", duplicate_issue_id: verdict.duplicateOf }
+        : { state_reason: "not_planned" }),
+    });
+  }
+  if (verdict.outcome === "spam" && !current.locked) {
     await github(`${path}/lock`, "PUT", { lock_reason: "spam" });
   }
 }
@@ -161,23 +214,30 @@ const listedHosts = globSync("data/platforms/*.json", {
 const current = await github<ApiIssue>(`/repos/${REPOSITORY}/issues/${number}`);
 const skip =
   current.pull_request !== undefined ||
-  current.user.type === "Bot" ||
+  current.user.login === "github-actions[bot]" ||
   TRUSTED.has(current.author_association) ||
+  (!dryRun && decided(current)) ||
   (!force && (current.state !== "open" || number <= LAST_BEFORE_POLICY));
 if (skip) {
   console.log(`#${number}: the policy does not apply`);
 } else {
-  const recent = await github<ApiIssue[]>(
-    `/repos/${REPOSITORY}/issues?state=all&per_page=100`,
-  );
-  const earlier = recent
-    .filter((other) => !other.pull_request && other.number < number)
-    .map(toIssue);
+  const earlier: Issue[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await github<ApiIssue[]>(
+      `/repos/${REPOSITORY}/issues?state=all&per_page=100&page=${page}`,
+    );
+    earlier.push(
+      ...batch
+        .filter((other) => !other.pull_request && other.number < number)
+        .map(toIssue),
+    );
+    if (batch.length < 100) break;
+  }
   const issue = toIssue(current);
   const host = suggestedSite(issue)?.host;
   const [author, domainSince] = await Promise.all([
     readAuthor(issue),
-    host ? registrationDate(host) : undefined,
+    host && !issue.bot ? registrationDate(host) : undefined,
   ]);
   const verdict = reviewIssue(issue, {
     author,

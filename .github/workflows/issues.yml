@@ -3,6 +3,14 @@ name: Issues
 # Applies the spam policy in CONTRIBUTING.md to each issue. The text of an issue
 # is untrusted: only scripts/check-issue.ts reads it, and never as a command.
 on:
+  push:
+    branches: [main]
+    paths:
+      [
+        scripts/issue-rules.ts,
+        scripts/sync-issue-labels.ts,
+        .github/workflows/issues.yml,
+      ]
   issues:
     types: [opened, edited, reopened]
   workflow_dispatch:
@@ -10,6 +18,10 @@ on:
       number:
         description: Number of the issue to check
         required: true
+      dry_run:
+        description: Preview the decision without changing the issue
+        type: boolean
+        default: true
 
 concurrency:
   group: issue-${{ github.event.issue.number || inputs.number }}
@@ -23,7 +35,7 @@ jobs:
   check:
     name: Apply the spam policy
     # What the owner opens, edits, or reopens stands, and spends no minutes.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.sender.login != github.repository_owner }}
+    if: ${{ github.event_name != 'issues' || github.event.sender.login != github.repository_owner }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -38,9 +50,17 @@ jobs:
           node-version-file: .nvmrc
 
       # No packages are installed: the script uses only Node.js.
+      - name: Sync issue labels
+        if: github.event_name == 'push'
+        run: node scripts/sync-issue-labels.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Check the issue
+        if: github.event_name != 'push'
         run: node scripts/check-issue.ts "$NUMBER"
         env:
           NUMBER: ${{ github.event.issue.number || inputs.number }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' }}
           GITHUB_TOKEN: ${{ github.token }}

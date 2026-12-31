@@ -1,0 +1,24 @@
+{
+  "name": "Software Jobs",
+  "url": "https://www.softwarejobs.com/",
+  "type": "job-board",
+  "openTo": {
+    "scope": "varies",
+    "sourceUrl": "https://www.softwarejobs.com/search",
+    "evidence": {
+      "note": {
+        "en": "Recent remote openings are marked 'Remote (US)'. Older ones ask for the United States or Canada, or a time zone within 3 hours of CET.",
+        "pt": "As vagas remotas recentes estão marcadas como 'Remote (US)'. Outras, mais antigas, pedem Estados Unidos ou Canadá, ou fuso a até 3 horas do CET."
+      }
+    }
+  },
+  "focus": "dev",
+  "candidateCost": "free",
+  "languages": ["en"],
+  "description": {
+    "en": "Software jobs collected from employers' own job boards.",
+    "pt": "Vagas de software reunidas dos sites de vagas das empresas."
+  },
+  "verifiedAt": "2026-12-31",
+  "manualLinkCheck": true
+}
